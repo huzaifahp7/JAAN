@@ -1,1 +1,17 @@
 # Project metadata, dependencies, and build/tooling configuration for JAAN.
+
+[project]
+name = "jaan"
+version = "0.1.0"
+description = "JAAN - a personal second brain. v0.1: rule-based routing over local memory and state."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["jaan*", "app*"]

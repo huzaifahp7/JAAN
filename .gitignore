@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- JAAN local state (regenerated at runtime) ---
+data/memory/*.jsonl
+data/logs/*.jsonl
+data/state.json
+logs/*
+!**/.gitkeep
