@@ -1,0 +1,38 @@
+{
+  "_comment": [
+    "Router eval set. Tracked in git on purpose: this was originally recovered",
+    "from a live interactions.jsonl that a reset deleted. Runtime logs are",
+    "disposable; the eval set is not.",
+    "",
+    "'real' cases are verbatim phrasings from an actual JAAN session, not",
+    "invented. 'expected_tool' is a human label; the ambiguous ones are marked,",
+    "and a miss there is a disagreement about intent, not necessarily a bug.",
+    "",
+    "Run: python scripts/eval_router.py"
+  ],
+  "cases": [
+    {"text": "hi", "expected_tool": null, "origin": "real"},
+    {"text": "what is the plan now", "expected_tool": null, "origin": "real"},
+    {"text": "what mode are we in", "expected_tool": "state.get", "origin": "real"},
+    {"text": "lets enter focus mode", "expected_tool": "state.set", "origin": "real"},
+    {"text": "focus mode", "expected_tool": "state.set", "origin": "real"},
+    {"text": "let go back to default mode", "expected_tool": "state.set", "origin": "real"},
+    {"text": "default", "expected_tool": "state.set", "origin": "real", "ambiguous": true},
+    {"text": "default mode", "expected_tool": "state.set", "origin": "real", "ambiguous": true},
+    {"text": "lets exit focus", "expected_tool": "state.set", "origin": "real"},
+    {"text": "exit focus", "expected_tool": "state.set", "origin": "real"},
+
+    {"text": "remember that I prefer quiet focus mode at night", "expected_tool": "memory.add", "origin": "seed"},
+    {"text": "what do you remember about focus mode?", "expected_tool": "memory.search", "origin": "seed"},
+    {"text": "set mode to focus", "expected_tool": "state.set", "origin": "seed"},
+    {"text": "what mode are you in?", "expected_tool": "state.get", "origin": "seed"},
+
+    {"text": "the desk lamp is too bright for studying", "expected_tool": "memory.add", "origin": "study-room"},
+    {"text": "I study best with the lamp dim and the door shut", "expected_tool": "memory.add", "origin": "study-room"},
+    {"text": "what did I say about the lamp earlier", "expected_tool": "memory.search", "origin": "study-room"},
+    {"text": "how do I usually set up for a study session", "expected_tool": "memory.search", "origin": "study-room"},
+    {"text": "done studying for tonight", "expected_tool": "state.set", "origin": "study-room", "ambiguous": true},
+    {"text": "thanks jaan", "expected_tool": null, "origin": "study-room"},
+    {"text": "hello, how are you", "expected_tool": null, "origin": "study-room"}
+  ]
+}

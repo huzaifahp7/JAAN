@@ -20,6 +20,14 @@ class Intent(str, Enum):
     UNKNOWN = "unknown"
 
 
+# The only modes that exist. Anything else is a mis-parse, not a new mode:
+# without this list, "lets switch modes" wrote current_mode="switch" and
+# state.get faithfully reported it back. Add a mode here and both routers, the
+# store, and the prompt pick it up.
+MODES = ("default", "focus", "study")
+DEFAULT_MODE = "default"
+
+
 class RouteResult(BaseModel):
     intent: Intent
     confidence: float = Field(ge=0.0, le=1.0)
@@ -28,6 +36,10 @@ class RouteResult(BaseModel):
     needs_clarification: bool = False
     clarification_question: Optional[str] = None
     reasoning: Optional[str] = None
+    # Which router decided: "rules", "llm", or "llm_failed". Needed to compare a
+    # behavior route against a later hindsight route; defaulted so older logs
+    # still validate.
+    source: str = "rules"
 
 
 class MemorySource(str, Enum):

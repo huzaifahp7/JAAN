@@ -7,9 +7,14 @@
 `text input to route intent to read/write memory/state → return response → save trajectory`.
 Deterministic router, JSONL memory, JSON state, trajectory log, CLI. No STT, no LLM, no device.
 
+## 2026-08-12 — v0.2 LLM routing (done)
+
+Local open weights (qwen3:1.7b via ollama, no API anywhere). Rules run first; the model
+only sees what they miss. On real logged phrasings: 48% → 86% routed correctly, 0.31s/turn,
+no regressions. Thinking is disabled — it cost 12x latency for worse accuracy.
+
 ## Next
 
-- **v0.2 LLM routing** — model handles what the rules miss; rules stay first, deterministic path unchanged.
 - **v0.3 feedback** (`jaan/rl/feedback.py`) — post-action correction → salience detection → update/add memory.
 - **v0.4 simulated devices** (`jaan/tools/devices.py`) — device registry with no hardware behind it.
 - **v0.5 tool layer** (`jaan/tools/base.py`) — registry to replace the runtime's `if` chain once it stops scaling.
