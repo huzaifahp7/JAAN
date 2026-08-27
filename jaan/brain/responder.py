@@ -8,8 +8,10 @@ make failures harder to trace.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
+from jaan.audio.stt import AudioFormatError, STTBackend, STTUnavailable
+from jaan.audio.wake import WakeGate
 from jaan.brain.chat import chat_reply
 from jaan.brain.llm import LLMBackend
 from jaan.brain.llm_router import route as route_text
@@ -17,6 +19,7 @@ from jaan.brain.schemas import MODES, MemorySource, RouteResult
 from jaan.memory.events import EventLog
 from jaan.memory.store import MemoryStore
 from jaan.state.store import StateStore, UnknownMode
+from jaan.tools.devices import DeviceRegistry, UnknownDevice, ValueOutOfRange
 
 
 class JaanRuntime:
@@ -27,16 +30,56 @@ class JaanRuntime:
         state_store: StateStore | None = None,
         event_log: EventLog | None = None,
         backend: LLMBackend | None = None,
+        devices: DeviceRegistry | None = None,
+        stt: STTBackend | None = None,
+        wake: WakeGate | None = None,
     ):
         data_dir = Path(data_dir)
         self.memory = memory_store or MemoryStore(data_dir / "memory" / "memories.jsonl")
         self.state = state_store or StateStore(data_dir / "state.json")
         self.events = event_log or EventLog(data_dir / "logs" / "interactions.jsonl")
-        # None means rules only, i.e. exactly v0.1 behaviour.
+        self.devices = devices or DeviceRegistry(data_dir / "devices.json")
         self.backend = backend
+        self.stt = stt
+        self.wake = wake or WakeGate()
+
+    def handle_audio(self, wav_path) -> Optional[str]:
+        """Transcribe, decide whether it was for JAAN, then hand off to text.
+
+        Returns None when the wake phrase was absent. JAAN heard it and stays
+        silent. Nothing about the text path changes: by the time `handle_text`
+        runs, a spoken turn and a typed turn are indistinguishable.
+        """
+        if self.stt is None:
+            return None
+
+        try:
+            transcript = self.stt.transcribe(wav_path)
+        except (STTUnavailable, AudioFormatError):
+            return None
+
+        if not transcript:
+            return None
+        
+        result = self.wake.admit(transcript)
+        if not result.triggered:
+            return None
+
+        if result.armed:
+            return "Yes?"
+
+        return self.handle_text(result.command)
+
+    def observe(self) -> dict:
+        """Everything JAAN can currently see: the RL state, before there is RL.
+
+        Mode plus every device value. Kept in one place so the state definition
+        does not get re-invented per experiment later.
+        """
+        return {"mode": self.state.get_value("current_mode"), **self.devices.observe()}
 
     def handle_text(self, text: str) -> str:
-        route = route_text(text, self.backend)
+        route = route_text(text, self.backend, self.devices.list_devices())
 
         response, memory_ids = self._act(text, route)
         self.events.record(text, route, response, memory_ids_used=memory_ids)
@@ -80,6 +123,35 @@ class JaanRuntime:
         if route.tool_name == "state.get":
             key = route.args["key"]
             return f"{key} is currently: {self.state.get_value(key)}", []
+
+        if route.tool_name == "device.set":
+            try:
+                device = self.devices.set_value(
+                    str(route.args["device"]), int(route.args["value"])
+                )
+            except UnknownDevice as exc:
+                return f"I have no {exc.name}. I have: {', '.join(exc.known)}.", []
+            except ValueOutOfRange as exc:
+                return (
+                    f"{exc.device.name} only goes "
+                    f"{exc.device.min_value} to {exc.device.max_value}.",
+                    [],
+                )
+            except (KeyError, TypeError, ValueError):
+                return "I could not tell which device or what setting.", []
+
+            return f"Done. {device.describe().capitalize()}.", []
+
+        if route.tool_name == "device.get":
+            wanted = route.args.get("device")
+            if not wanted:
+                listed = "\n".join(f"- {d.describe()}" for d in self.devices.list_devices())
+                return f"Right now:\n{listed}", []
+
+            try:
+                return f"{self.devices.find(str(wanted)).describe().capitalize()}.", []
+            except UnknownDevice as exc:
+                return f"I have no {exc.name}. I have: {', '.join(exc.known)}.", []
 
         if route.tool_name is not None:
             # A rule named a tool nobody implements. Loud, not silent.

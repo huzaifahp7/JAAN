@@ -223,3 +223,9 @@ data/logs/*.jsonl
 data/state.json
 logs/*
 !**/.gitkeep
+
+# whisper.cpp GGML weights (large binaries, fetched not committed)
+models/
+
+# synthesised STT bench audio (regenerated on demand)
+data/audio_bench/

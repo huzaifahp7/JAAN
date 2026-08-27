@@ -18,11 +18,11 @@ rather than raising.
 from __future__ import annotations
 
 import json
-from typing import Optional
+from typing import Optional, Sequence
 
 from jaan.brain.llm import LLMBackend, LLMUnavailable
 from jaan.brain.router import route_command
-from jaan.brain.schemas import Intent, RouteResult
+from jaan.brain.schemas import Device, Intent, RouteResult
 
 # Tools the runtime actually implements. A route naming anything else is rejected.
 KNOWN_TOOLS = {
@@ -30,6 +30,20 @@ KNOWN_TOOLS = {
     "memory.search": Intent.MEMORY_READ,
     "state.set": Intent.STATE_WRITE,
     "state.get": Intent.STATE_READ,
+    "device.set": Intent.DEVICE_WRITE,
+    "device.get": Intent.DEVICE_READ,
+}
+
+# Args each tool cannot run without. Checked before dispatch, because a tool
+# call missing an argument fails deep in the runtime where the cause is not
+# obvious. device.get is intentionally empty: no args means "the whole room".
+REQUIRED_ARGS = {
+    "memory.add": ("text",),
+    "memory.search": ("query",),
+    "state.set": ("key", "value"),
+    "state.get": ("key",),
+    "device.set": ("device", "value"),
+    "device.get": (),
 }
 
 # Runs with thinking disabled, so the decision procedure and worked examples have
@@ -53,15 +67,32 @@ state.set      the user wants to change the current mode right now.
                needs_clarification true.
 state.get      the user asks what the current mode is.
                args {"key": "current_mode"}
+device.set     the user wants a device changed now.
+               args {"device": "<device id>", "value": <integer in its range>}
+device.get     the user asks what a device is doing, or about the room.
+               args {"device": "<device id>"} or {} for everything
 null           greeting, thanks, small talk, or nothing above fits.
                intent "chat", args {}
 
+DEVICES
+{devices}
+Use only these device ids. For an on/off device, on is 1 and off is 0.
+If the user names something that is NOT in the list above, do NOT substitute the
+closest one -- there is no such device. Use tool_name null, intent "chat", and
+say which device they meant in clarification_question.
+
 DECIDE
+- Is it a command to change a device now?  -> device.set
+- Is it a question about a device now?     -> device.get
 - Is it a command to change mode now?      -> state.set
 - Is it a question about the mode now?     -> state.get
 - Is it a question about the past?         -> memory.search
 - Is it a statement of fact or preference? -> memory.add
 - None of these?                           -> null
+
+A command acts now; a preference is about how things usually should be.
+"turn the fan down"            -> device.set   (do it now)
+"I like the fan low when I study" -> memory.add (how it usually should be)
 
 EXAMPLES
 "lets enter focus mode"             {"intent":"state_write","confidence":0.95,"tool_name":"state.set","args":{"key":"current_mode","value":"focus"}}
@@ -74,6 +105,14 @@ EXAMPLES
 "I study best with the door shut"   {"intent":"memory_write","confidence":0.9,"tool_name":"memory.add","args":{"text":"studies best with the door shut"}}
 "what did I say about the lamp"     {"intent":"memory_read","confidence":0.9,"tool_name":"memory.search","args":{"query":"the lamp"}}
 "how do I usually set up to study"  {"intent":"memory_read","confidence":0.85,"tool_name":"memory.search","args":{"query":"study setup"}}
+"turn on the desk led"              {"intent":"device_write","confidence":0.95,"tool_name":"device.set","args":{"device":"desk_led","value":1}}
+"turn off the wall led"             {"intent":"device_write","confidence":0.95,"tool_name":"device.set","args":{"device":"wall_led","value":0}}
+"set the room fan to 2"             {"intent":"device_write","confidence":0.95,"tool_name":"device.set","args":{"device":"room_fan","value":2}}
+"its stuffy in here"                {"intent":"device_write","confidence":0.6,"tool_name":"device.set","args":{"device":"room_fan","value":2}}
+"is the desk led on"                {"intent":"device_read","confidence":0.95,"tool_name":"device.get","args":{"device":"desk_led"}}
+"turn on the toaster"               {"intent":"chat","confidence":0.8,"tool_name":null,"args":{},"needs_clarification":true,"clarification_question":"I have no toaster. Did you mean the desk led, wall led, night led, room fan, or bathroom fan?"}
+"whats the room like right now"     {"intent":"device_read","confidence":0.9,"tool_name":"device.get","args":{}}
+"I like the fan low when I study"   {"intent":"memory_write","confidence":0.9,"tool_name":"memory.add","args":{"text":"likes the room fan low when studying"}}
 "hello, how are you"                {"intent":"chat","confidence":0.9,"tool_name":null,"args":{}}
 "thanks"                            {"intent":"chat","confidence":0.9,"tool_name":null,"args":{}}
 """
@@ -91,6 +130,21 @@ ROUTE_SCHEMA = {
     },
     "required": ["intent", "confidence", "tool_name", "args"],
 }
+
+
+def device_lines(devices: Sequence[Device] | None) -> str:
+    """The DEVICES block. Stable for a given room, so it stays prompt-cacheable."""
+    if not devices:
+        return "(none connected)"
+
+    return "\n".join(
+        f"  {d.id:12} {d.name:12} {d.min_value}-{d.max_value} ({d.unit})"
+        for d in devices
+    )
+
+
+def system_prompt(devices: Sequence[Device] | None = None) -> str:
+    return SYSTEM_PROMPT.replace("{devices}", device_lines(devices))
 
 
 def parse_route(raw: str) -> Optional[RouteResult]:
@@ -120,32 +174,40 @@ def parse_route(raw: str) -> Optional[RouteResult]:
     if route.tool_name is not None:
         route.intent = KNOWN_TOOLS[route.tool_name]
 
-        # A tool with no args cannot be executed.
-        if not route.args:
+        missing = [k for k in REQUIRED_ARGS[route.tool_name] if k not in route.args]
+        if missing:
             return None
 
     route.source = "llm"
     return route
 
 
-def llm_route(text: str, backend: LLMBackend) -> Optional[RouteResult]:
+def llm_route(
+    text: str,
+    backend: LLMBackend,
+    devices: Sequence[Device] | None = None,
+) -> Optional[RouteResult]:
     """Ask the model to route `text`. None on any failure."""
     try:
-        raw = backend.generate(SYSTEM_PROMPT, text, schema=ROUTE_SCHEMA)
+        raw = backend.generate(system_prompt(devices), text, schema=ROUTE_SCHEMA)
     except LLMUnavailable:
         return None
 
     return parse_route(raw)
 
 
-def route(text: str, backend: LLMBackend | None = None) -> RouteResult:
+def route(
+    text: str,
+    backend: LLMBackend | None = None,
+    devices: Sequence[Device] | None = None,
+) -> RouteResult:
     """Rules first; the model only sees what the rules could not place."""
     ruled = route_command(text)
 
     if backend is None or ruled.intent is not Intent.CHAT:
         return ruled
 
-    guessed = llm_route(text, backend)
+    guessed = llm_route(text, backend, devices)
     if guessed is None:
         # Distinguishes "model declined/unreachable" from "rules chose chat".
         ruled.source = "llm_failed"

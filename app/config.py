@@ -56,7 +56,6 @@ MEMORY_PATH = DATA_DIR / "memory" / "memories.jsonl"
 STATE_PATH = DATA_DIR / "state.json"
 INTERACTIONS_PATH = DATA_DIR / "logs" / "interactions.jsonl"
 
-# --- LLM ------------------------------------------------------------------
 # All local. LLM_HOST is a daemon on this machine reading open weights off local
 # disk; there is no remote API anywhere in JAAN. Swapping models is LLM_MODEL.
 #
@@ -66,3 +65,11 @@ LLM_BACKEND = os.getenv("JAAN_LLM_BACKEND", "stub")
 LLM_MODEL = os.getenv("JAAN_LLM_MODEL", "qwen3:1.7b")
 LLM_HOST = os.getenv("JAAN_LLM_HOST", "http://localhost:11434")
 LLM_TIMEOUT = float(os.getenv("JAAN_LLM_TIMEOUT", "60"))
+
+# Local whisper.cpp binary reading local GGML weights. No network, no API.
+#   JAAN_STT_BACKEND=stub is for no model and text only (default)
+#   JAAN_STT_BACKEND=whispercpp is local whisper-cli
+STT_BACKEND = os.getenv("JAAN_STT_BACKEND", "stub")
+STT_MODEL = os.getenv("JAAN_STT_MODEL", str(ROOT / "models" / "ggml-base.en.bin"))
+STT_BINARY = os.getenv("JAAN_STT_BINARY", "whisper-cli")
+STT_THREADS = int(os.getenv("JAAN_STT_THREADS", "4"))

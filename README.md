@@ -16,6 +16,17 @@ source .venv/bin/activate
 pip install pydantic
 
 python scripts/run_cli.py
+
+source .venv/bin/activate
+JAAN_STT_BACKEND=whispercpp JAAN_LLM_BACKEND=ollama python scripts/listen.py
+
+Say "Hey Jaan, turn on the desk led" it takes next sentence as the command for 15 seconds.
+
+
+python scripts/listen.py --list
+python scripts/listen.py --device 2
+python scripts/listen.py --show-heard
+Your AirPods are the current default input. --device 2 is the built-in mic, which is probably the better test for a room.
 ```
 
 ## Try

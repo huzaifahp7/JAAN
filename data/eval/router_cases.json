@@ -33,6 +33,18 @@
     {"text": "how do I usually set up for a study session", "expected_tool": "memory.search", "origin": "study-room"},
     {"text": "done studying for tonight", "expected_tool": "state.set", "origin": "study-room", "ambiguous": true},
     {"text": "thanks jaan", "expected_tool": null, "origin": "study-room"},
-    {"text": "hello, how are you", "expected_tool": null, "origin": "study-room"}
+    {"text": "hello, how are you", "expected_tool": null, "origin": "study-room"},
+
+    {"text": "turn on the desk led", "expected_tool": "device.set", "origin": "devices"},
+    {"text": "turn off the wall led", "expected_tool": "device.set", "origin": "devices"},
+    {"text": "set the room fan to 2", "expected_tool": "device.set", "origin": "devices"},
+    {"text": "turn the bathroom fan up", "expected_tool": "device.set", "origin": "devices"},
+    {"text": "its stuffy in here", "expected_tool": "device.set", "origin": "devices", "ambiguous": true},
+    {"text": "is the desk led on", "expected_tool": "device.get", "origin": "devices"},
+    {"text": "whats the room like right now", "expected_tool": "device.get", "origin": "devices"},
+    {"text": "turn on the toaster", "expected_tool": null, "origin": "devices"},
+
+    {"text": "I like the room fan low when I study", "expected_tool": "memory.add", "origin": "devices"},
+    {"text": "keep the night led off after midnight", "expected_tool": "memory.add", "origin": "devices", "ambiguous": true}
   ]
 }

@@ -1,1 +1,59 @@
-{}
+{
+  "devices": [
+    {
+      "id": "desk_led",
+      "name": "desk led",
+      "kind": "led",
+      "room": "study",
+      "value": 0,
+      "min_value": 0,
+      "max_value": 1,
+      "unit": "on/off",
+      "updated_at": "2026-08-14T01:08:57.604899+00:00"
+    },
+    {
+      "id": "wall_led",
+      "name": "wall led",
+      "kind": "led",
+      "room": "study",
+      "value": 1,
+      "min_value": 0,
+      "max_value": 1,
+      "unit": "on/off",
+      "updated_at": "2026-08-14T01:09:03.997892+00:00"
+    },
+    {
+      "id": "night_led",
+      "name": "night led",
+      "kind": "led",
+      "room": "bedroom",
+      "value": 1,
+      "min_value": 0,
+      "max_value": 1,
+      "unit": "on/off",
+      "updated_at": "2026-08-14T01:09:09.385669+00:00"
+    },
+    {
+      "id": "room_fan",
+      "name": "room fan",
+      "kind": "fan",
+      "room": "study",
+      "value": 0,
+      "min_value": 0,
+      "max_value": 3,
+      "unit": "speed",
+      "updated_at": "2026-08-14T01:09:13.773282+00:00"
+    },
+    {
+      "id": "bathroom_fan",
+      "name": "bathroom fan",
+      "kind": "fan",
+      "room": "bathroom",
+      "value": 2,
+      "min_value": 0,
+      "max_value": 3,
+      "unit": "speed",
+      "updated_at": "2026-08-13T23:11:33.236026+00:00"
+    }
+  ]
+}
