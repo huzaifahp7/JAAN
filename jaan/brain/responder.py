@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from jaan.audio.stt import AudioFormatError, STTBackend, STTUnavailable
+from jaan.audio.tts import NullTTS, TTSBackend, TTSUnavailable, for_speech
 from jaan.audio.wake import WakeGate
 from jaan.brain.chat import chat_reply
 from jaan.brain.llm import LLMBackend
@@ -33,6 +34,7 @@ class JaanRuntime:
         devices: DeviceRegistry | None = None,
         stt: STTBackend | None = None,
         wake: WakeGate | None = None,
+        tts: TTSBackend | None = None,
     ):
         data_dir = Path(data_dir)
         self.memory = memory_store or MemoryStore(data_dir / "memory" / "memories.jsonl")
@@ -42,6 +44,7 @@ class JaanRuntime:
         self.backend = backend
         self.stt = stt
         self.wake = wake or WakeGate()
+        self.tts = tts or NullTTS()
 
     def handle_audio(self, wav_path) -> Optional[str]:
         """Transcribe, decide whether it was for JAAN, then hand off to text.
@@ -69,6 +72,23 @@ class JaanRuntime:
             return "Yes?"
 
         return self.handle_text(result.command)
+
+    def say(self, text: str) -> bool:
+        """Speak a reply. False if it could not be spoken; never raises.
+
+        The text is already decided and already returned by the time this runs.
+        Losing the voice must degrade JAAN to a silent assistant, not a broken
+        one.
+        """
+        spoken = for_speech(text)
+        if not spoken:
+            return False
+
+        try:
+            self.tts.speak(spoken)
+            return True
+        except TTSUnavailable:
+            return False
 
     def observe(self) -> dict:
         """Everything JAAN can currently see: the RL state, before there is RL.

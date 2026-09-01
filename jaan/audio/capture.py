@@ -124,6 +124,9 @@ class MicCapture:
         self.out_dir = Path(out_dir or tempfile.gettempdir())
         self.threshold = MIN_THRESHOLD
         self._counter = 0
+        # The live stream, exposed so a caller can discard what was captured
+        # while JAAN itself was talking. See flush().
+        self._active_stream = None
 
     def _stream(self):
         import sounddevice as sd  # imported late: text-only JAAN needs no audio stack
@@ -147,6 +150,7 @@ class MicCapture:
                 data, _ = stream.read(self.frame_samples)
                 levels.append(frame_rms(bytes(data)))
         finally:
+            self._active_stream = None
             try:
                 stream.close()
             except Exception:
@@ -155,6 +159,29 @@ class MicCapture:
         floor = sum(levels) / len(levels)
         self.threshold = max(MIN_THRESHOLD, floor * NOISE_MULTIPLIER)
         return self.threshold
+
+    def flush(self) -> int:
+        """Discard whatever the microphone buffered, and return how much.
+
+        Needed the moment JAAN can speak. The input stream keeps recording while
+        a reply is played, so without this JAAN hears its own voice, transcribes
+        it, and -- inside an open conversation, where no wake phrase is required
+        -- acts on it. Half duplex on purpose: JAAN listens, or it talks.
+        """
+        stream = self._active_stream
+        if stream is None:
+            return 0
+
+        dropped = 0
+        try:
+            while stream.read_available > 0:
+                count = min(stream.read_available, self.frame_samples)
+                stream.read(count)
+                dropped += count
+        except Exception:
+            return dropped
+
+        return dropped
 
     def _open_with_retry(self):
         """Open the input, tolerating a device that has just disappeared."""
@@ -165,6 +192,7 @@ class MicCapture:
             try:
                 stream = self._stream()
                 stream.start()
+                self._active_stream = stream
                 return stream
             except sd.PortAudioError as exc:
                 last = exc
@@ -244,6 +272,7 @@ class MicCapture:
 
                 collected = []
         finally:
+            self._active_stream = None
             try:
                 stream.close()
             except Exception:

@@ -15,3 +15,19 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["jaan*", "app*"]
+
+# Optional: neural TTS. Not in [project.dependencies] on purpose -- it pulls
+# ~110 packages and ~1.3 GB (torch, transformers, diffusers, gradio, uvicorn),
+# which would make a text-only or `say`-only install pay for a voice it never
+# uses. JAAN runs fine without it; jaan/audio/tts.py degrades to TTSUnavailable.
+#
+#   pip install "setuptools<81"          # perth needs pkg_resources, dropped in 81+
+#   pip install git+https://github.com/resemble-ai/chatterbox.git
+#
+# Install from git, not PyPI: chatterbox-tts 0.1.7 on PyPI hardcodes the Turbo
+# weights and has no `nano` argument at all. Only master supports Nano.
+[project.optional-dependencies]
+tts-chatterbox = [
+    "setuptools<81",
+    "chatterbox-tts",
+]

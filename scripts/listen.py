@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.config import STT_BACKEND  # noqa: E402
 from app.main import build_runtime  # noqa: E402
 from jaan.audio.capture import MicCapture, MicUnavailable, resolve_input  # noqa: E402
+from jaan.audio.tts import TTSUnavailable, make_tts, warmup  # noqa: E402
 
 
 def list_devices() -> None:
@@ -71,7 +72,16 @@ def main() -> None:
     jaan = build_runtime()
     mic = MicCapture(device=device)
 
-    print(f"STT: {jaan.stt.name}")
+    print(f"STT: {jaan.stt.name}   TTS: {jaan.tts.name}")
+
+    # Load the voice before listening, not on the first reply.
+    try:
+        elapsed = warmup(jaan.tts)
+        if elapsed is not None:
+            print(f"Loaded voice in {elapsed:.1f}s")
+    except TTSUnavailable as exc:
+        print(f"Voice unavailable, continuing silently: {exc}")
+        jaan.tts = make_tts("null")
     print(f"Input: {input_name(device)}")
     warn_if_wireless(device)
 
@@ -107,6 +117,15 @@ def main() -> None:
             was_open = jaan.wake.in_session
             print(f"You:  {heard}")
             print(f"JAAN: {reply}")
+
+            if jaan.say(reply):
+                # JAAN's own voice was recorded while it played. Drop it, or the
+                # next turn transcribes JAAN and -- mid-conversation, where no
+                # wake phrase is needed -- acts on what it just said itself.
+                dropped = mic.flush()
+                if show_heard and dropped:
+                    print(f"      [dropped {dropped / 16000:.1f}s of own speech]")
+
             print(f"      [listening {jaan.wake.seconds_left():.0f}s more]\n")
     except MicUnavailable as exc:
         print(f"\n{exc}")

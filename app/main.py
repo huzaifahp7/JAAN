@@ -16,8 +16,14 @@ from app.config import (
     STT_BINARY,
     STT_MODEL,
     STT_THREADS,
+    TTS_BACKEND,
+    TTS_DEVICE,
+    TTS_RATE_WPM,
+    TTS_VOICE,
+    TTS_VOICE_PROMPT,
 )
 from jaan.audio.stt import make_stt, vocabulary_prompt
+from jaan.audio.tts import make_tts
 from jaan.audio.wake import WAKE_PHRASE
 from jaan.brain.llm import make_backend
 from jaan.brain.responder import JaanRuntime
@@ -45,6 +51,13 @@ def build_runtime() -> JaanRuntime:
             modes=MODES,
             wake_phrase=WAKE_PHRASE,
         ),
+    )
+    runtime.tts = make_tts(
+        kind=TTS_BACKEND,
+        voice=TTS_VOICE,
+        rate_wpm=TTS_RATE_WPM,
+        voice_prompt=TTS_VOICE_PROMPT or None,
+        device=TTS_DEVICE,
     )
     return runtime
 

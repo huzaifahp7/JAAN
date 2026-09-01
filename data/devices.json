@@ -5,22 +5,22 @@
       "name": "desk led",
       "kind": "led",
       "room": "study",
-      "value": 0,
+      "value": 1,
       "min_value": 0,
       "max_value": 1,
       "unit": "on/off",
-      "updated_at": "2026-08-14T01:08:57.604899+00:00"
+      "updated_at": "2026-08-27T08:18:22.273379+00:00"
     },
     {
       "id": "wall_led",
       "name": "wall led",
       "kind": "led",
       "room": "study",
-      "value": 1,
+      "value": 0,
       "min_value": 0,
       "max_value": 1,
       "unit": "on/off",
-      "updated_at": "2026-08-14T01:09:03.997892+00:00"
+      "updated_at": "2026-08-27T08:21:17.950430+00:00"
     },
     {
       "id": "night_led",
@@ -42,7 +42,7 @@
       "min_value": 0,
       "max_value": 3,
       "unit": "speed",
-      "updated_at": "2026-08-14T01:09:13.773282+00:00"
+      "updated_at": "2026-08-27T08:22:35.283342+00:00"
     },
     {
       "id": "bathroom_fan",
