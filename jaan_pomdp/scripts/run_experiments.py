@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from jaan_pomdp.experiments import run_experiments
+from src.experiments import run_experiments
 
 
 def main():

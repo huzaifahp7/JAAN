@@ -4,8 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
-from jaan_pomdp.model import Config, ForwardSearch, PreferencePOMDP
-from jaan_pomdp.planning import ActionOnlyTail, SessionPolicy, RolloutSearch
+from src.model import Config, ForwardSearch, PreferencePOMDP
+from src.planning import ActionOnlyTail, SessionPolicy, RolloutSearch
 
 DATA = json.loads(
     (Path(__file__).resolve().parents[1] / "data/preferences.json").read_text()

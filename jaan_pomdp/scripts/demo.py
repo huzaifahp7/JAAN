@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from jaan_pomdp.data import load_preferences
-from jaan_pomdp.model import Config, PreferencePOMDP
-from jaan_pomdp.planning import SessionPolicy
-from jaan_pomdp.simulation import make_chain, run_chain
+from src.data import load_preferences
+from src.model import Config, PreferencePOMDP
+from src.planning import SessionPolicy
+from src.simulation import make_chain, run_chain
 
 
 def main():

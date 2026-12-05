@@ -3,7 +3,7 @@
 A self-contained AA228/CS238 project on deciding when a shared household assistant
 should change a device setting or ask a question.
 
-**[Read the paper](paper/JAAN_Final_Report.pdf)** · **[Overleaf source](paper/overleaf.zip)** · **[Model and planner](jaan_pomdp)** · **[Results](results/final)**
+**[Read the paper](paper/JAAN_Final_Report.pdf)** · **[Overleaf source](paper/overleaf.zip)** · **[Model and planner](src)** · **[Results](results/final)**
 
 The controller maintains a Bayesian belief over the active user and context. It
 combines a short POMDP search with an exact value estimate for device actions over
@@ -69,12 +69,12 @@ with smaller samples and does not reproduce the paper's estimates.
 
 | File | Purpose |
 | --- | --- |
-| `jaan_pomdp/data.py` | Load and validate the recorded preferences |
-| `jaan_pomdp/model.py` | State model, observation likelihoods, Bayesian updates, and reward |
-| `jaan_pomdp/planning.py` | Remaining-session rollout and exact action-only tail |
-| `jaan_pomdp/simulation.py` | Generate sessions and evaluate paired policies |
-| `jaan_pomdp/experiments.py` | Validation selection, condition sweep, and primary comparison |
-| `jaan_pomdp/statistics.py` | Paired bootstrap over independent chains |
+| `src/data.py` | Load and validate the recorded preferences |
+| `src/model.py` | State model, observation likelihoods, Bayesian updates, and reward |
+| `src/planning.py` | Remaining-session rollout and exact action-only tail |
+| `src/simulation.py` | Generate sessions and evaluate paired policies |
+| `src/experiments.py` | Validation selection, condition sweep, and primary comparison |
+| `src/statistics.py` | Paired bootstrap over independent chains |
 | `tests/` | Numerical checks against independent dynamic programs and exhaustive search |
 
 The dataset contains 36 binary device preferences and nine context-specific asking

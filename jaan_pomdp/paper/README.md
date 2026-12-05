@@ -10,4 +10,4 @@ results and writes vector PDF and SVG figures along with PNG previews.
 The manuscript uses its preprint option and identifies the work as an AA228/CS238
 course project. It does not claim conference acceptance or submission.
 
-Build from the `cs238` folder with `bash scripts/build_paper.sh`.
+Build from the `jaan_pomdp` folder with `bash scripts/build_paper.sh`.

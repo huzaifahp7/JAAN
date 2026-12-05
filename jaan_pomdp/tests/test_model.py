@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from jaan_pomdp.simulation import make_chain, run_chain
-from jaan_pomdp.model import Config, ForwardSearch, Policy, PreferencePOMDP, confusion
+from src.simulation import make_chain, run_chain
+from src.model import Config, ForwardSearch, Policy, PreferencePOMDP, confusion
 
 
 ROOT = Path(__file__).resolve().parents[1]
