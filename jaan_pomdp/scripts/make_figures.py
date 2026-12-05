@@ -1,4 +1,4 @@
-"""Create the paper's vector figures directly from completed experiment results."""
+"""Create the paper's figures directly from completed experiment results."""
 
 import argparse
 import json
@@ -31,7 +31,6 @@ def main():
             "axes.spines.top": False,
             "axes.spines.right": False,
             "pdf.fonttype": 42,
-            "svg.fonttype": "none",
         }
     )
     fig, axes = plt.subplots(
@@ -76,7 +75,7 @@ def main():
     axes[0].set_ylabel("Device mismatch (%)")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncol=2, frameon=False)
-    for extension in ("pdf", "png", "svg"):
+    for extension in ("pdf", "png"):
         fig.savefig(args.output / f"session_length.{extension}", dpi=200)
     plt.close(fig)
 

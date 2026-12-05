@@ -79,7 +79,6 @@ class ModelTests(unittest.TestCase):
         m = PreferencePOMDP(data, Config(missing_ask_cost=3.5))
         self.assertEqual(m.ask_costs[0, 0], 3.5)
         self.assertIsNone(data["profiles"][0]["ask_cost_ordinary_work"])
-        self.assertIn("user_1/ordinary_work", m.assumed_costs)
 
     def test_updated_context_specific_costs_enter_reward(self):
         m = PreferencePOMDP(DATA, Config())
@@ -148,11 +147,6 @@ class ModelTests(unittest.TestCase):
             m.preference_probabilities[1], m.preference_probabilities[2]
         )
 
-    def test_synthetic_preference_variation_has_full_support(self):
-        m = PreferencePOMDP(DATA, Config(preference_flip=0.1))
-        self.assertEqual(len(m.user), 144)
-        np.testing.assert_allclose(m.user_context(m.prior()), np.full((3, 3), 1 / 9))
-
     def test_expected_reward_equals_weighted_ground_truth_reward(self):
         m = self.model
         b = m.observe_cues(m.prior(), 0, 2, -0.2)
@@ -218,7 +212,7 @@ class EvaluationTests(unittest.TestCase):
         m = PreferencePOMDP(DATA, Config(n_devices=2))
         scenario = make_chain(m, 42, 200, 0, 3)
         one, trace_one = run_chain(m, m, scenario, "planner", 0, "test", trace=True)
-        run_chain(m, m, scenario, "always_ask", 0, "test")
+        run_chain(m, m, scenario, "confidence_threshold", 0, "test")
         two, trace_two = run_chain(
             m, m, make_chain(m, 42, 200, 0, 3), "planner", 0, "test", trace=True
         )
@@ -237,7 +231,7 @@ class EvaluationTests(unittest.TestCase):
         for chain in range(8):
             scenario = make_chain(m, 42, 200, chain, 2)
             oracle, _ = run_chain(m, m, scenario, "oracle", chain, "test")
-            for policy in ("planner", "context_aware_greedy", "always_ask"):
+            for policy in ("planner", "context_aware_greedy", "rollout_1"):
                 episodes, _ = run_chain(m, m, scenario, policy, chain, "test")
                 for a, b in zip(oracle, episodes):
                     self.assertGreaterEqual(

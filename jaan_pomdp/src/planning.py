@@ -7,7 +7,7 @@ solution for the entire session. The no-question control uses the same tail.
 
 import numpy as np
 
-from .model import ForwardSearch, Policy, normalize
+from .model import ForwardSearch, Policy
 
 
 class ActionOnlyTail:
@@ -32,29 +32,10 @@ class ActionOnlyTail:
     def values(self, remaining):
         if remaining < 0:
             raise ValueError("Remaining steps must be nonnegative")
-        if remaining in self.cache:
-            return self.cache[remaining]
-        m, gamma = self.model, self.model.config.gamma
-
-        def geometric(steps):
-            return steps if gamma == 1 else (1 - gamma**steps) / (1 - gamma)
-
-        value = -self.mismatch * geometric(remaining)
-        for rank in range(min(m.n, remaining)):
-            gain = (
-                self.gains[:, rank] * geometric(remaining - rank) - m.config.switch_cost
-            )
-            value += gamma**rank * np.maximum(gain, 0)
-        actions = np.zeros(len(m.configurations), dtype=int)
-        if remaining:
-            worthwhile = (
-                self.gains[:, 0] * geometric(remaining) > m.config.switch_cost + 1e-12
-            )
-            device = self.order[:, 0]
-            target = 1 - m.configurations[np.arange(len(device)), device]
-            actions[worthwhile] = (1 + 2 * device + target)[worthwhile]
-        self.cache[remaining] = value, actions
-        return value, actions
+        if remaining not in self.cache:
+            value, actions = self.table(remaining)
+            self.cache[remaining] = value[remaining], actions[remaining]
+        return self.cache[remaining]
 
     def table(self, maximum):
         """All remaining horizons in one array, including a zero terminal row."""
@@ -111,14 +92,8 @@ class RolloutSearch(ForwardSearch):
         key = root_key, counts, depth, remaining
         if key in self.cache:
             return self.cache[key]
+        belief = self._posterior(root, root_key, counts)
         posterior_key = root_key, counts
-        if posterior_key not in self.posterior_cache:
-            likelihood = np.ones_like(root)
-            for i, count in enumerate(counts):
-                if count:
-                    likelihood *= self.likelihoods[i] ** count
-            self.posterior_cache[posterior_key] = normalize(root * likelihood)
-        belief = self.posterior_cache[posterior_key]
         m = self.model
         if depth == 0:
             if posterior_key not in self.tails:

@@ -7,7 +7,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.data import load_preferences
 from src.model import Config, PreferencePOMDP
-from src.planning import SessionPolicy
 from src.simulation import make_chain, run_chain
 
 
@@ -25,7 +24,6 @@ def main():
         args.chain,
         "demo",
         trace=True,
-        policy_factory=SessionPolicy,
     )
     for row in rows:
         print(f"\nSession {row['session'] + 1}")

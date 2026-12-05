@@ -5,14 +5,13 @@ import hashlib
 import json
 import platform
 import time
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
 
 from .data import load_preferences
 from .model import Config, PreferencePOMDP
-from .planning import SessionPolicy
 from .simulation import Condition, make_chain, run_chain
 from .statistics import METRICS, confidence_interval, summarize
 
@@ -77,7 +76,6 @@ def evaluate_condition(data, condition, policies, chains, seed, split, threshold
                 condition.name,
                 threshold=threshold,
                 no_temporal=condition.no_temporal,
-                policy_factory=SessionPolicy,
             )
             records.extend(rows)
         if chains >= 512 and (chain + 1) % 1024 == 0:
@@ -106,8 +104,7 @@ def select_policies(data, validation_chains):
                     chain,
                     condition.name,
                     threshold=threshold,
-                    policy_factory=SessionPolicy,
-                )
+                    )
                 scores[candidate].append(
                     np.mean(
                         [
@@ -183,7 +180,7 @@ def run_experiments(output, full=False):
         "conditions": [
             {
                 "name": c.name,
-                "config": c.config.asdict(),
+                "config": asdict(c.config),
                 "no_profiles": c.no_profiles,
                 "no_temporal": c.no_temporal,
             }

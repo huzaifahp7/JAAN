@@ -229,3 +229,16 @@ models/
 
 # synthesised STT bench audio (regenerated on demand)
 data/audio_bench/
+
+jaan_pomdp/results/local_*/
+jaan_pomdp/paper/*.aux
+jaan_pomdp/paper/*.bbl
+jaan_pomdp/paper/*.blg
+jaan_pomdp/paper/*.out
+jaan_pomdp/paper/*.fdb_latexmk
+jaan_pomdp/paper/*.fls
+jaan_pomdp/paper/*.synctex.gz
+jaan_pomdp/paper/main.pdf
+
+# macOS
+.DS_Store

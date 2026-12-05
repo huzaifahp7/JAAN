@@ -5,9 +5,7 @@ observed. Passive cues arrive at session start; only questions reveal further
 information within a session. All non-question transitions preserve hidden state.
 """
 
-from __future__ import annotations
-
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from itertools import product
 
 import numpy as np
@@ -26,11 +24,7 @@ class Config:
     activity_sd: float = 0.5
     answer_accuracy: float = 0.9
     switch_cost: float = 0.25
-    preference_flip: float = 0.0
-    ask_cost_scale: float = 1.0
     missing_ask_cost: float = 2.0
-    user_one_ask_cost: float | None = None
-    same_profiles: bool = False
 
     def __post_init__(self):
         if self.n_devices not in (2, 4) or self.steps < 1 or self.horizon < 1:
@@ -40,20 +34,11 @@ class Config:
             "speaker_accuracy",
             "location_accuracy",
             "answer_accuracy",
-            "preference_flip",
         ):
             if not 0 <= getattr(self, field) <= 1:
                 raise ValueError(f"{field} must be in [0, 1]")
-        if (
-            self.activity_sd <= 0
-            or min(self.switch_cost, self.ask_cost_scale, self.missing_ask_cost) < 0
-        ):
+        if self.activity_sd <= 0 or min(self.switch_cost, self.missing_ask_cost) < 0:
             raise ValueError("Noise SD must be positive; costs must be nonnegative")
-        if self.user_one_ask_cost is not None and self.user_one_ask_cost < 0:
-            raise ValueError("Ask cost must be nonnegative")
-
-    def asdict(self):
-        return asdict(self)
 
 
 def confusion(size: int, accuracy: float) -> np.ndarray:
@@ -80,50 +65,39 @@ class PreferencePOMDP:
         )
         if np.any(~np.isfinite(self.weights)) or np.any(self.weights < 0):
             raise ValueError("Mismatch weights must be finite and nonnegative")
-        labels = np.zeros((3, 3, self.n))
+        p = np.zeros((3, 3, self.n))
         for row in data["preferences"]:
             if row["device"] in DEVICES[: self.n]:
-                labels[
+                p[
                     USERS.index(row["user"]),
                     CONTEXTS.index(row["context"]),
                     DEVICES.index(row["device"]),
                 ] = row["preferred_on_0_1"]
-        if config.same_profiles:
-            labels[:] = labels.mean(axis=0) >= 0.5
-        p = (
-            labels * (1 - config.preference_flip)
-            + (1 - labels) * config.preference_flip
-        )
         if no_profiles:
             p[:] = p.mean(axis=0)
         self.preference_probabilities = p
         self.ask_costs = np.full((3, 3), config.missing_ask_cost, dtype=float)
-        self.assumed_costs = []
         for profile in data["profiles"]:
             u = USERS.index(profile["user"])
             for c, context in enumerate(CONTEXTS):
                 value = profile[f"ask_cost_{context}"]
                 if value is None:
-                    self.assumed_costs.append(f"{USERS[u]}/{context}")
-                elif (
+                    continue
+                if (
                     type(value) not in (int, float)
                     or not np.isfinite(value)
                     or value < 0
                 ):
                     raise ValueError(f"Invalid ask cost for {USERS[u]}/{context}")
-                else:
-                    self.ask_costs[u, c] = value
-        if config.user_one_ask_cost is not None:
-            self.ask_costs[0] = config.user_one_ask_cost
+                self.ask_costs[u, c] = value
         if no_profiles:
             self.ask_costs[:] = self.ask_costs.mean(axis=0)
-        self.ask_costs *= config.ask_cost_scale
         self.transition = np.zeros((3, 3, 3))
         for row in data["transitions"]:
             self.transition[
                 USERS.index(row["user"]), CONTEXTS.index(row["context"])
             ] = row["probabilities"]
-        # Enumerate only supported states. With exact self-reports this is 9 states.
+        # Enumerate only supported states: one desired configuration per user/context.
         states, conditional = [], []
         for u, c in product(range(3), repeat=2):
             for theta in self.configurations:
@@ -168,7 +142,7 @@ class PreferencePOMDP:
             self.next_config[:, action] = nxt @ self.bit_weights
             self.switches[:, action] = self.configurations[:, j] != value
 
-    def prior(self, user_context: np.ndarray | None = None) -> np.ndarray:
+    def prior(self, user_context=None):
         uc = np.full((3, 3), 1 / 9) if user_context is None else user_context
         return normalize(uc[self.user, self.context] * self.conditional)
 
@@ -256,21 +230,24 @@ class ForwardSearch:
         counts = (0,) * len(self.likelihoods)
         return self._values(belief, belief.tobytes(), counts, horizon)
 
-    def _values(self, root, root_key, counts, horizon):
+    def _posterior(self, root, root_key, counts):
         # Question likelihoods commute because the latent state is fixed within
         # a session. Canonical answer counts merge identical information states
         # without rounding beliefs or approximating the search tree.
-        key = (root_key, counts, horizon)
-        if key in self.cache:
-            return self.cache[key]
-        posterior_key = (root_key, counts)
-        if posterior_key not in self.posterior_cache:
+        key = root_key, counts
+        if key not in self.posterior_cache:
             likelihood = np.ones_like(root)
             for i, count in enumerate(counts):
                 if count:
                     likelihood *= self.likelihoods[i] ** count
-            self.posterior_cache[posterior_key] = normalize(root * likelihood)
-        belief = self.posterior_cache[posterior_key]
+            self.posterior_cache[key] = normalize(root * likelihood)
+        return self.posterior_cache[key]
+
+    def _values(self, root, root_key, counts, horizon):
+        key = (root_key, counts, horizon)
+        if key in self.cache:
+            return self.cache[key]
+        belief = self._posterior(root, root_key, counts)
         model = self.model
         q = model.expected_rewards(belief)
         if horizon > 1:
@@ -314,11 +291,9 @@ class Policy:
     def __init__(self, model, name, threshold=0.8):
         self.model, self.name, self.threshold = model, name, threshold
         self.search = ForwardSearch(model)
-        self.pending_device = None
 
     def start_session(self):
         self.search.clear()
-        self.pending_device = None
 
     def choose(self, belief, configuration, step, total_steps):
         m = self.model
@@ -326,17 +301,6 @@ class Policy:
             return self.search.choose(
                 belief, configuration, min(m.config.horizon, total_steps - step)
             )
-        if self.name == "map_greedy":
-            point = np.zeros_like(belief)
-            point[np.argmax(belief)] = 1
-            return int(m.expected_rewards(point)[configuration].argmax())
-        if self.name == "always_ask":
-            if self.pending_device is None:
-                self.pending_device = (step // 2) % m.n
-                return m.first_question + 2 + self.pending_device
-            j, self.pending_device = self.pending_device, None
-            value = int((belief @ m.theta[:, j]) >= 0.5)
-            return 1 + 2 * j + value
         if (
             self.name == "confidence_threshold"
             and step + 1 < total_steps

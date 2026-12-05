@@ -3,7 +3,7 @@
 A self-contained AA228/CS238 project on deciding when a shared household assistant
 should change a device setting or ask a question.
 
-**[Read the paper](paper/JAAN_Final_Report.pdf)** · **[Overleaf source](paper/overleaf.zip)** · **[Model and planner](src)** · **[Results](results/final)**
+**[Read the paper](paper/JAAN_Final_Report.pdf)** · **[Model and planner](src)** · **[Results](results/final)**
 
 The controller maintains a Bayesian belief over the active user and context. It
 combines a short POMDP search with an exact value estimate for device actions over

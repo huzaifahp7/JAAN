@@ -1,10 +1,13 @@
 """Seeded session generation and paired policy evaluation."""
 
-from dataclasses import dataclass
 import time
+from dataclasses import dataclass
+
 import numpy as np
-from .data import USERS, CONTEXTS
-from .model import Config, Policy, confusion
+
+from .data import CONTEXTS, USERS
+from .model import Config, confusion
+from .planning import SessionPolicy
 
 
 @dataclass(frozen=True)
@@ -87,9 +90,8 @@ def run_chain(
     threshold=0.8,
     no_temporal=False,
     trace=False,
-    policy_factory=Policy,
 ):
-    policy = policy_factory(agent, name, threshold)
+    policy = SessionPolicy(agent, name, threshold)
     prior = agent.prior()
     records, traces = [], []
     for session, truth in enumerate(scenario):

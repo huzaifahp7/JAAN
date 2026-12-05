@@ -3,7 +3,7 @@
 `main.tex` contains the manuscript. `contributions.tex` holds the individual
 contributions paragraph for the team to complete. `references.bib` contains the
 literature and software references. The figure script reads the saved numerical
-results and writes vector PDF and SVG figures along with PNG previews.
+results and writes a vector PDF figure along with a PNG preview.
 
 `neurips_2025.sty` comes from the
 [official NeurIPS 2025 style package](https://media.neurips.cc/Conferences/NeurIPS2025/Styles.zip).

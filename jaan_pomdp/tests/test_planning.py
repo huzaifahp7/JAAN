@@ -38,11 +38,6 @@ class RolloutTests(unittest.TestCase):
                                 dynamic_program_no_questions(m, b, steps),
                                 atol=1e-10,
                             )
-                            np.testing.assert_allclose(
-                                tail.table(32)[0][steps],
-                                dynamic_program_no_questions(m, b, steps),
-                                atol=1e-10,
-                            )
 
     def test_tail_handles_nonuniform_device_weights(self):
         m = PreferencePOMDP(DATA, Config())
