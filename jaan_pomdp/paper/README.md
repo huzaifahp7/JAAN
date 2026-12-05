@@ -11,3 +11,8 @@ The manuscript uses its preprint option and identifies the work as an AA228/CS23
 course project. It does not claim conference acceptance or submission.
 
 Build from the `jaan_pomdp` folder with `bash scripts/build_paper.sh`.
+
+The architecture diagram uses a generated illustration styled after the proposal
+figure. `figures/architecture.png` is the original image, and
+`figures/architecture.pdf` packages it for the manuscript. The image-generation
+prompt is saved in `figures/architecture_prompt.txt`.

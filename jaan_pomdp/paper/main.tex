@@ -3,8 +3,6 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={JAAN: Belief-Aware Action Selection for Shared Personal Assistants},
  pdfauthor={Huzaifa Pardawala, Yanav Lall, Nate Demchak}}
@@ -127,19 +125,11 @@ only observations and observed device states.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\small,box/.style={draw=black!45,rounded corners=2pt,align=center,
- minimum height=1.0cm,text width=2.7cm},arr/.style={-{Latex[length=2mm]},thick}]
-\node[box] (cue) {Noisy cues\\and user answers};
-\node[box,right=0.6cm of cue] (belief) {Bayesian belief\\over user and context};
-\node[box,right=0.6cm of belief] (plan) {Remaining-session\\planner};
-\node[box,below=0.7cm of plan] (action) {Set a device,\\ask, or wait};
-\draw[arr] (cue)--(belief);
-\draw[arr] (belief)--(plan);
-\draw[arr] (plan)--(action);
-\draw[arr] (action.west)-|node[pos=0.25,below]{answers update the belief}(cue.south);
-\end{tikzpicture}
-\caption{The decision loop. The planner uses beliefs to choose actions. Questions
-provide new evidence, while device commands change the observed configuration.}
+\includegraphics[width=\linewidth]{figures/architecture.pdf}
+\caption{JAAN simulation architecture. Recorded preferences and noisy cues define
+the belief over user and context. The planner values actions over the remaining
+session and chooses a device command, question, or wait. Question answers update
+the belief, while device commands update the observed configuration.}
 \label{fig:architecture}
 \end{figure}
 
@@ -308,6 +298,7 @@ Removing between-session context persistence yields a smaller gain of 0.096
 [$-0.054$, 0.247] for the full model. These runs support personalization but do
 not establish a separate benefit from context memory.
 
+\clearpage
 \section{Discussion and Conclusion}
 JAAN demonstrates a concrete use of Bayesian filtering and sequential planning:
 the controller asks when information can repay its cost through later device
@@ -334,7 +325,8 @@ gathering as a practical decision mechanism for a personalized assistant.
 
 \paragraph{AI use.}
 We used Codex to assist with simulator implementation, tests, experiment execution,
-figures, and manuscript preparation. The preference and interruption-cost data
+figures, and manuscript preparation. We used ChatGPT image generation to create
+the architecture diagram in the style of our proposal figure. The preference and interruption-cost data
 come from the authors' own reports.
 
 \clearpage

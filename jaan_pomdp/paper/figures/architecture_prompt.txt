@@ -1,0 +1,66 @@
+Generator: built-in image_gen
+Style reference: jaan_architecture (1).pdf
+
+Use case: infographic-diagram.
+Create the final architecture figure for the JAAN research paper. The provided image is a STYLE REFERENCE, not a content template. Match its pastel rounded panels, numbered headings in bold typewriter-like black lettering, thin black outlines, white inset cards, simple flat line icons with small color accents, and clear black flow arrows. High-quality clean print-ready diagram on pure white. Use a wide landscape 3:2 canvas, approximately 2400 by 1600 pixels or larger, with highly legible exact text and generous spacing. Not a screenshot. No em dashes.
+
+Title: "JAAN: Belief-Aware Device Control"
+
+Six large panels in a two-row, three-column serpentine flow.
+TOP ROW left to right: panel 1 pink, panel 2 pale yellow, panel 3 pale blue.
+BOTTOM ROW right to left: panel 4 pale green, panel 5 pale lavender, panel 6 pale peach.
+Main arrows: 1 → 2 → 3, then 3 downward to 4, then 4 → 5 → 6 toward the left.
+A single separate upward arrow from panel 5 to panel 2 in the central row gap is labeled "Question answers". Keep arrows and text from overlapping any boxes or labels.
+
+Use exactly this content, with short legible lines:
+
+Panel 1 heading: "1. Recorded Preferences"
+Subtitle: "3 users × 3 contexts"
+Three white cards with simple person icons: "User 1", "User 2", "User 3".
+Below the cards: "36 binary device preferences"
+Then: "9 context-specific asking costs"
+
+Panel 2 heading: "2. Simulated Observations"
+Four white cards with small suitable icons:
+"Speaker identity cue" / "Accuracy 0.80"
+"Location cue" / "Accuracy 0.70"
+"Activity cue" / "Noisy context signal"
+"Clarification answer" / "Accuracy 0.90"
+
+Panel 3 heading: "3. Bayesian Belief"
+White card: "Hidden: user u, context c," / "preferred settings θ"
+White card: "Observed: current device states d"
+Blue highlight card with white type: "Belief update"
+Below in dark ink on white, show this mathematically correct compact equation with clear primes and proportionality sign:
+"b′(s) ∝ P(y | s, q) b(s)"
+Small caption: "Update beliefs after each answer"
+Bottom: "Carry belief across sessions"
+
+Panel 4 heading: "4. Remaining-Session Planner"
+White card: "Short belief search"
+Below, another white card: "Exact action-only tail"
+Subtitle under those: "Value the rest of the session"
+A teal highlight card: "Reward balances"
+Then three readable lines: "Device mismatch", "Asking cost", "Switching cost"
+Bottom: "Replan after each decision"
+Do not write an incorrect full-horizon Bellman optimality claim.
+
+Panel 5 heading: "5. Policy Outputs"
+Three white cards, with gear, question-mark, and clock icons:
+"Set one device"
+"Ask user, context, or device"
+"Wait" with smaller line "No new observation"
+
+Panel 6 heading: "6. Four Binary Devices"
+Four white cards with line icons:
+"Desk lamp"
+"Ambient light"
+"Fan"
+"Background audio"
+Bottom: "Each device: off / on"
+
+A low-height lavender band across the entire bottom:
+"Objective: maximize expected discounted reward"
+Second smaller line: "Device commands update d. Question answers update b."
+
+Preserve the reference's friendly rigorous academic infographic aesthetic. Keep all content accurate to this simulation. Do not include room layouts, real sensors, voice requests, Raspberry Pi hardware, an LLM, latent profile embeddings, device levels or volume settings. Do not add extra modules or text. All text must be readable, with correct spelling.
