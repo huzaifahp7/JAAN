@@ -1,0 +1,9 @@
+{
+  "numerical_tests": 26,
+  "primary_outcomes_matched": 49152,
+  "secondary_outcomes_matched": 36864,
+  "validation_scores_matched": true,
+  "primary_intervals_matched": true,
+  "formatted_release_reproduced_all_outcomes": true,
+  "lint_passed": true
+}

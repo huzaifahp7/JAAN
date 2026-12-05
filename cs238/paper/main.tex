@@ -1,0 +1,346 @@
+\documentclass{article}
+\usepackage[preprint]{neurips_2025}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={JAAN: Belief-Aware Action Selection for Shared Personal Assistants},
+ pdfauthor={Huzaifa Pardawala, Yanav Lall, Nate Demchak}}
+\makeatletter
+\renewcommand{\@noticestring}{AA228/CS238 course project, Stanford University, December 2026.}
+\makeatother
+\newcommand{\ind}{\mathbf{1}}
+\title{JAAN: Belief-Aware Action Selection\\for Shared Personal Assistants}
+\author{Huzaifa Pardawala \quad Yanav Lall \quad Nate Demchak\\Stanford University}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A shared household assistant must configure devices despite uncertainty about
+who is using the room and what they are doing. Asking can resolve that uncertainty,
+but each question interrupts the user. We formulate this tradeoff as a finite-horizon
+partially observable Markov decision process and evaluate it with three recorded
+preference profiles, three contexts, and four binary devices. Our planner combines
+Bayesian filtering with bounded belief search and an exact action-only value
+estimate for the remaining session. Across 24,576 eight-decision simulated sessions,
+selective clarification improves discounted reward by 0.248 over full-session
+planning without questions, with a 95\% confidence interval of [0.212, 0.286]. It
+reduces device mismatch from 12.85\% to 10.84\% while asking 0.130 questions per
+session. Additional experiments show larger gains in longer sessions and under
+noisier observations. The results identify when information gathering repays its
+cost in a personalized assistant.
+\end{abstract}
+
+\section{Introduction}
+A request such as ``get this room ready to study'' does not uniquely specify a
+device configuration. One person may prefer a bright desk lamp and background
+audio, while another prefers dim lighting and silence. The same person may also
+choose different settings during ordinary work, intensive work, and leisure.
+An assistant that infers the wrong user or context can make several incorrect
+device changes. Asking about every device avoids some ambiguity but creates
+repeated interruptions.
+
+We study the decision layer of JAAN, a shared personal assistant. At each step,
+the controller chooses a device command, a clarification question, or an idle
+action. The central question is whether it can use clarification selectively to
+reduce configuration errors enough to offset the interruption cost. A POMDP fits
+this problem because user identity and context remain hidden, observations provide
+imperfect evidence, and an answer can improve several later decisions
+\citep{kaelbling1998,kochenderfer2022}.
+
+Our contribution is a compact application and evaluation of belief-space planning.
+We construct a simulator from 36 recorded binary preferences and nine interruption
+costs. We develop a remaining-session planner that values information beyond its
+explicit search depth. We then compare policies on paired simulations, including
+a matched planner that optimizes the same physical actions but cannot ask questions.
+This control separates the value of clarification from the value of planning device
+changes. The course project adds the probabilistic model, planner, and experiments
+to JAAN's existing assistant concept. We evaluate these components offline.
+
+\section{Related Work}
+\citet{kaelbling1998} establish the belief-state formulation of planning under partial
+observability. \citet{kochenderfer2022} describe Bayesian filtering, finite-horizon
+search, and approximate planning methods that motivate our controller.
+\citet{suman2023} study personalization in partially observable smart homes using
+Bayesian reinforcement learning and simulated occupants with different thermal
+preferences. We use known preference tables and focus on selecting costly
+clarification actions for several devices.
+
+\citet{bramblett2024} express requirements on agent behavior through queries over
+belief states. Their queries specify policy constraints, whereas our questions
+request an observation from the user and incur a cost. Both settings connect
+uncertain state estimates to user-aligned decisions. We follow the experimental
+emphasis of \citet{patterson2024} by separating parameter selection from test
+evaluation and comparing policies under matched randomness.
+
+\section{Problem Formulation}
+\label{sec:model}
+The hidden variables are the active user $u\in\{1,2,3\}$, context
+$c\in\{1,2,3\}$, and preferred binary configuration
+$\boldsymbol\theta\in\{0,1\}^4$. The controller observes the current device
+configuration $\mathbf d\in\{0,1\}^4$. The four devices are a desk lamp, ambient
+light, fan, and background audio. The contexts are ordinary work, intensive work,
+and leisure. A recorded table determines $\boldsymbol\theta(u,c)$ in the primary
+environment, leaving nine supported hidden user-context configurations.
+
+Each independent simulation chain contains three sessions for one hidden user.
+We draw the initial user and context uniformly. The user stays fixed across the
+chain, and each session starts with independent, uniformly random device states.
+Context stays fixed within a session. Between sessions, it stays unchanged with
+probability 0.8 and moves to either other context with probability 0.1. The filter
+propagates its posterior through this transition model. Desired settings remain
+fixed within each session.
+
+\paragraph{Observations and beliefs.}
+At the start of a session, speaker and location cues each produce a categorical
+user estimate. An activity cue follows $x\sim\mathcal N(\mu_c,\sigma^2)$, with
+$\mu_c\in\{-1,0,1\}$. We model the three cues as conditionally independent.
+The location cue is a simulated identity signal, not a measured room assignment.
+The controller maintains $b(u,c,\boldsymbol\theta)$ and applies Bayes' rule after
+each cue or answer. For a question $q$ and answer $y$,
+\begin{equation}
+ b^{q,y}(s)=\frac{P(y\mid s,q)b(s)}{\sum_{\tilde s}P(y\mid\tilde s,q)b(\tilde s)},
+ \qquad s=(u,c,\boldsymbol\theta).
+\end{equation}
+Categorical likelihoods place the specified accuracy on the correct answer and
+divide the remaining probability equally among alternatives.
+
+\paragraph{Actions and objective.}
+The controller has 15 actions: eight on/off commands, four device-preference
+questions, a user-identity question, a context question, and wait. Commands change
+one device deterministically. Questions consume a decision step without changing
+devices. Wait advances time without providing a new observation. We score an action
+using the configuration after that action:
+\begin{equation}
+ r(s,\mathbf d,a)=-\sum_{j=1}^{4}w_j\ind[d'_j\ne\theta_j]
+ -\kappa_{u,c}\ind[a\text{ asks}]
+ -\lambda_s\ind[\mathbf d'\ne\mathbf d].
+ \label{eq:reward}
+\end{equation}
+We set all $w_j=1$, switching cost $\lambda_s=0.25$, and discount factor
+$\gamma=0.95$. Recorded interruption costs $\kappa_{u,c}$ range from 1 to 5.
+The controller maximizes expected discounted return over the session.
+The evaluator uses the hidden state to score actions, but the controller receives
+only observations and observed device states.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw=black!45,rounded corners=2pt,align=center,
+ minimum height=1.0cm,text width=2.7cm},arr/.style={-{Latex[length=2mm]},thick}]
+\node[box] (cue) {Noisy cues\\and user answers};
+\node[box,right=0.6cm of cue] (belief) {Bayesian belief\\over user and context};
+\node[box,right=0.6cm of belief] (plan) {Remaining-session\\planner};
+\node[box,below=0.7cm of plan] (action) {Set a device,\\ask, or wait};
+\draw[arr] (cue)--(belief);
+\draw[arr] (belief)--(plan);
+\draw[arr] (plan)--(action);
+\draw[arr] (action.west)-|node[pos=0.25,below]{answers update the belief}(cue.south);
+\end{tikzpicture}
+\caption{The decision loop. The planner uses beliefs to choose actions. Questions
+provide new evidence, while device commands change the observed configuration.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Remaining-Session Planning}
+\label{sec:planner}
+A short search can undervalue a question because it discards benefits after the
+search horizon. We address this with a terminal value that covers the rest of the
+session. The planner explicitly considers questions and physical actions for
+$h$ steps, then evaluates the optimal policy that makes no further queries. It
+replans after each executed action, so later questions remain available.
+
+\paragraph{Exact action-only tail.}
+Without further questions, the belief remains fixed. Let
+$p_j=P_b(\theta_j=1)$ and let $\ell(b,\mathbf d)$ denote expected one-step
+mismatch. Flipping device $j$ reduces expected mismatch by
+$g_j=w_j(1-2d_j)(2p_j-1)$. With static preferences and a uniform switching cost,
+the optimal action-only policy flips each beneficial device at most once, in
+descending order of $g_j$. Define $G_R=\sum_{t=0}^{R-1}\gamma^t$. For sorted
+gains $g_{(0)}\ge\cdots\ge g_{(3)}$, the value with $R$ decisions remaining is
+\begin{equation}
+ V^{\mathrm{act}}_R(b,\mathbf d)
+ =-\ell(b,\mathbf d)G_R+
+ \sum_{k=0}^{\min(4,R)-1}\gamma^k
+ \max\{g_{(k)}G_{R-k}-\lambda_s,0\}.
+ \label{eq:tail}
+\end{equation}
+An exchange argument justifies the ordering: moving a larger mismatch reduction
+earlier earns at least as much discounted benefit, while each executed flip pays
+the same switching cost. If a flip cannot repay its cost over the remaining
+steps, the controller leaves that device unchanged.
+
+\paragraph{Belief search.}
+We use $V^{\mathrm{act}}_R$ as the terminal value at explicit depth zero. For
+positive depth, the planner evaluates
+\begin{equation}
+ V_{h,R}(b,\mathbf d)=\max_a\left[
+ \bar r(b,\mathbf d,a)+\gamma\sum_y P(y\mid b,a)
+ V_{h-1,R-1}(b^{a,y},\mathbf d')\right],
+ \label{eq:bellman}
+\end{equation}
+with $V_{h,0}=0$ and $V_{0,R}=V^{\mathrm{act}}_R$. Non-question actions have
+one uninformative observation outcome. This is an approximate full-session POMDP
+planner with an exact action-only tail. We select $h$ using validation simulations.
+The implementation evaluates all 16 observed device configurations together and
+caches posteriors that share the same question-answer counts. Static hidden states
+make the order of those likelihood updates irrelevant.
+
+\section{Experimental Design}
+\paragraph{Data and conditions.}
+Three team members each supplied four binary preferences for each of three
+contexts, producing 36 labels. They also supplied three context-specific asking
+costs each. We hold these measurements fixed in all reported conditions and use
+participant identifiers in the released dataset. Table~\ref{tab:settings} lists
+the observation parameters. Each decision interval has the same modeled duration
+and cost. Consequently, 16 and 32 decisions represent longer stable sessions.
+
+\begin{table}[t]
+\centering
+\caption{Observation models. Incorrect categorical outcomes share the remaining probability equally.}
+\label{tab:settings}
+\begin{tabular}{lcc}
+\toprule
+Parameter & Default & High noise\\
+\midrule
+Speaker cue accuracy & 0.80 & 0.55\\
+Location cue accuracy & 0.70 & 0.45\\
+Activity standard deviation & 0.50 & 1.00\\
+Clarification accuracy & 0.90 & 0.75\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparisons and tuning.}
+The primary comparator uses the exact full-session action-only planner in
+Equation~\ref{eq:tail}. Additional baselines include context-aware greedy, which
+maximizes immediate expected reward, and three-step forward search with zero
+terminal value. A confidence-threshold rule asks the question with the highest
+expected reduction in configuration entropy when its maximum hidden-state
+probability falls below a threshold. A perfect-information oracle provides a
+reference bound.
+
+We evaluate explicit depths $h\in\{1,2,3\}$ and thresholds
+$\{0,0.5,0.7,0.85,0.95\}$ on 32 independent validation chains per noise/length
+condition. We select one global depth and threshold by mean discounted reward per
+decision across the six conditions, with equal condition weights. Validation
+selects depth 1 and threshold 0. The selected threshold therefore coincides with
+the greedy policy. We freeze both choices before testing.
+
+\paragraph{Test protocol and metrics.}
+The primary default-noise, eight-decision comparison uses 8,192 independent
+three-session chains, or 24,576 sessions per policy. A separate sweep uses 256
+chains per condition for the six noise/length combinations and two model ablations.
+Policies share latent sessions and potential answers within each comparison.
+Validation, the sweep, and the primary comparison use disjoint random streams.
+
+The primary metric is mean discounted reward per session. We also report mismatch,
+the fraction of device-decision pairs with an incorrect setting, and questions per
+session. We form 95\% intervals from 5,000 paired bootstrap resamples of whole
+chains, preserving dependence between successive sessions. Secondary comparisons
+use pointwise intervals. The release includes seeds, configurations, episode
+outputs, and figure scripts. We use NumPy for numerical computation and Matplotlib
+for plots \citep{harris2020,hunter2007}. Tests compare the tail with an independent
+dynamic program and compare full-depth rollout with exhaustive small-state search.
+
+\section{Results}
+\paragraph{Selective clarification improves short-session decisions.}
+Table~\ref{tab:primary} reports the primary comparison. Clarification increases
+discounted reward by 0.2478, with a paired 95\% interval of [0.2119, 0.2856].
+This corresponds to a 6.1\% reduction in modeled discounted cost. Mismatch falls
+by 2.01 percentage points, or 15.7\% relative to the no-question controller.
+The policy asks approximately 13 questions per 100 sessions. Because reward
+already charges for interruptions and switching, the improvement represents a
+net benefit rather than an error reduction obtained by ignoring question costs.
+
+\begin{table}[t]
+\centering
+\caption{Primary eight-decision experiment with 24,576 sessions per policy.
+Intervals summarize paired rollout-minus-control differences. Higher reward is better.}
+\label{tab:primary}
+\begin{tabular}{lrr}
+\toprule
+Metric & No questions & Selective clarification\\
+\midrule
+Discounted reward & $-4.0855$ & $-3.8376$\\
+Device mismatch & 12.85\% & 10.84\%\\
+Questions per session & 0 & 0.1305\\
+\midrule
+\multicolumn{3}{l}{Reward difference: $+0.2478$ [0.2119, 0.2856]}\\
+\multicolumn{3}{l}{Mismatch difference: $-2.01$ [$-2.17$, $-1.86$] percentage points}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Longer sessions increase the payoff from information.}
+Figure~\ref{fig:length} shows that clarification reduces mismatch across session
+lengths. Under default observations, the 16-decision reward gain is 1.169
+[0.683, 1.670], and the 32-decision gain is 2.009 [1.315, 2.738]. At 32 decisions,
+mismatch falls from 9.65\% to 4.33\%, with 0.469 questions per session. An answer
+has more opportunities to improve subsequent settings when preferences remain
+relevant for longer.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/session_length.pdf}
+\caption{Clarification reduces device mismatch, especially in longer sessions.
+Error bars show 95\% chain-bootstrap intervals. The default eight-decision point
+uses 8,192 chains. All other points use 256 chains. Each chain contains three
+sessions. Curves compare condition averages, not paired changes across lengths.}
+\label{fig:length}
+\end{figure}
+
+\paragraph{Noisy observations make clarification more valuable.}
+Under high noise, the eight-decision reward gain is 0.264 [0.034, 0.512]. The
+32-decision gain rises to 6.068 [4.850, 7.306], and mismatch falls from 25.87\%
+to 12.35\% with 0.930 questions per session. At that duration, the rollout's mean
+discounted reward is $-11.352$, compared with $-17.617$ for three-step forward
+search and $-17.883$ for greedy. The terminal value helps the controller recognize
+benefits that lie beyond a short explicit search.
+
+\paragraph{Personalization matters more clearly than context memory.}
+In the 256-chain eight-decision ablation, replacing individual profiles with pooled
+device probabilities and asking costs increases mismatch from 10.99\% to 26.50\%.
+The full model gains 3.847 reward units [3.300, 4.403]. This comparison evaluates
+the personalized model as a whole, including its induced device correlations.
+Removing between-session context persistence yields a smaller gain of 0.096
+[$-0.054$, 0.247] for the full model. These runs support personalization but do
+not establish a separate benefit from context memory.
+
+\section{Discussion and Conclusion}
+JAAN demonstrates a concrete use of Bayesian filtering and sequential planning:
+the controller asks when information can repay its cost through later device
+decisions. The action-only tail provides an inexpensive way to account for the
+remaining session. The strongest operational lesson is to value an answer over
+the duration for which it remains useful, rather than judge uncertainty alone.
+
+The evaluation assumes three known preference profiles, stationary preferences
+within a session, and specified sensor and answer models. More simulated episodes
+improve precision under those assumptions, but they do not establish performance
+for new people or real sensors. Interruption costs also use modeled utility units.
+Future work should measure preferences repeatedly, calibrate interruption costs
+against device discomfort, and introduce preference drift. Informative sensor
+updates during a session would also support a richer comparison between asking
+and waiting. Hardware integration remains a separate deployment step.
+
+Within the evaluated setting, selective clarification improves short-session net
+reward and reduces configuration mismatch with few questions. Longer sessions and
+noisier cues increase its value. These results support belief-aware information
+gathering as a practical decision mechanism for a personalized assistant.
+
+\section*{Individual Contributions}
+\input{contributions}
+
+\paragraph{AI use.}
+We used Codex to assist with simulator implementation, tests, experiment execution,
+figures, and manuscript preparation. The preference and interruption-cost data
+come from the authors' own reports.
+
+\clearpage
+\begingroup
+\raggedright
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+\end{document}

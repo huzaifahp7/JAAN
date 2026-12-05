@@ -1,0 +1,7 @@
+{
+  "status": "complete",
+  "elapsed_seconds": 138.64340687496588,
+  "validation_evaluations": 4608,
+  "sweep_evaluations": 36864,
+  "primary_evaluations": 49152
+}

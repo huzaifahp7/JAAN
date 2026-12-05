@@ -1,0 +1,353 @@
+{
+  "users": [
+    "user_1",
+    "user_2",
+    "user_3"
+  ],
+  "contexts": [
+    "ordinary_work",
+    "intensive_work",
+    "leisure"
+  ],
+  "devices": [
+    "desk_lamp",
+    "ambient_light",
+    "fan",
+    "background_audio"
+  ],
+  "preferences": [
+    {
+      "user": "user_1",
+      "context": "ordinary_work",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "ordinary_work",
+      "device": "ambient_light",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_1",
+      "context": "ordinary_work",
+      "device": "fan",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "ordinary_work",
+      "device": "background_audio",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "intensive_work",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "intensive_work",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "intensive_work",
+      "device": "fan",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "intensive_work",
+      "device": "background_audio",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_1",
+      "context": "leisure",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_1",
+      "context": "leisure",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "leisure",
+      "device": "fan",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_1",
+      "context": "leisure",
+      "device": "background_audio",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_2",
+      "context": "ordinary_work",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_2",
+      "context": "ordinary_work",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_2",
+      "context": "ordinary_work",
+      "device": "fan",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_2",
+      "context": "ordinary_work",
+      "device": "background_audio",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_2",
+      "context": "intensive_work",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_2",
+      "context": "intensive_work",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_2",
+      "context": "intensive_work",
+      "device": "fan",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_2",
+      "context": "intensive_work",
+      "device": "background_audio",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_2",
+      "context": "leisure",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_2",
+      "context": "leisure",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_2",
+      "context": "leisure",
+      "device": "fan",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_2",
+      "context": "leisure",
+      "device": "background_audio",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_3",
+      "context": "ordinary_work",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_3",
+      "context": "ordinary_work",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_3",
+      "context": "ordinary_work",
+      "device": "fan",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_3",
+      "context": "ordinary_work",
+      "device": "background_audio",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_3",
+      "context": "intensive_work",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_3",
+      "context": "intensive_work",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_3",
+      "context": "intensive_work",
+      "device": "fan",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_3",
+      "context": "intensive_work",
+      "device": "background_audio",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_3",
+      "context": "leisure",
+      "device": "desk_lamp",
+      "preferred_on_0_1": 0
+    },
+    {
+      "user": "user_3",
+      "context": "leisure",
+      "device": "ambient_light",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_3",
+      "context": "leisure",
+      "device": "fan",
+      "preferred_on_0_1": 1
+    },
+    {
+      "user": "user_3",
+      "context": "leisure",
+      "device": "background_audio",
+      "preferred_on_0_1": 1
+    }
+  ],
+  "profiles": [
+    {
+      "user": "user_1",
+      "ask_cost_ordinary_work": 1,
+      "ask_cost_intensive_work": 5,
+      "ask_cost_leisure": 1
+    },
+    {
+      "user": "user_2",
+      "ask_cost_ordinary_work": 2,
+      "ask_cost_intensive_work": 2,
+      "ask_cost_leisure": 2
+    },
+    {
+      "user": "user_3",
+      "ask_cost_ordinary_work": 2,
+      "ask_cost_intensive_work": 2,
+      "ask_cost_leisure": 1
+    }
+  ],
+  "transitions": [
+    {
+      "user": "user_1",
+      "context": "ordinary_work",
+      "probabilities": [
+        0.8,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "user": "user_1",
+      "context": "intensive_work",
+      "probabilities": [
+        0.1,
+        0.8,
+        0.1
+      ]
+    },
+    {
+      "user": "user_1",
+      "context": "leisure",
+      "probabilities": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "user": "user_2",
+      "context": "ordinary_work",
+      "probabilities": [
+        0.8,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "user": "user_2",
+      "context": "intensive_work",
+      "probabilities": [
+        0.1,
+        0.8,
+        0.1
+      ]
+    },
+    {
+      "user": "user_2",
+      "context": "leisure",
+      "probabilities": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "user": "user_3",
+      "context": "ordinary_work",
+      "probabilities": [
+        0.8,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "user": "user_3",
+      "context": "intensive_work",
+      "probabilities": [
+        0.1,
+        0.8,
+        0.1
+      ]
+    },
+    {
+      "user": "user_3",
+      "context": "leisure",
+      "probabilities": [
+        0.1,
+        0.1,
+        0.8
+      ]
+    }
+  ],
+  "settings": {
+    "weight_desk_lamp": {
+      "value": 1
+    },
+    "weight_ambient_light": {
+      "value": 1
+    },
+    "weight_fan": {
+      "value": 1
+    },
+    "weight_background_audio": {
+      "value": 1
+    }
+  }
+}

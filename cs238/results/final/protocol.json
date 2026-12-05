@@ -1,0 +1,199 @@
+{
+  "mode": "full",
+  "sessions_per_chain": 3,
+  "validation_chains": 32,
+  "sweep_chains": 256,
+  "primary_chains": 8192,
+  "sweep_seed": 20261204,
+  "primary_seed": 20261205,
+  "validation_split": 9001,
+  "sweep_split": 9002,
+  "primary_split": 9102,
+  "primary_metric": "discounted_reward",
+  "primary_condition": "default_8",
+  "primary_comparator": "no_questions_full_session",
+  "bootstrap_draws": 5000,
+  "selection": "Maximize mean validation discounted reward per decision across the six noise/length settings. Exact ties favor smaller candidates.",
+  "stopping": "Fixed sample counts. No interim effect testing.",
+  "conditions": [
+    {
+      "name": "default_8",
+      "config": {
+        "n_devices": 4,
+        "steps": 8,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.8,
+        "location_accuracy": 0.7,
+        "activity_sd": 0.5,
+        "answer_accuracy": 0.9,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": false,
+      "no_temporal": false
+    },
+    {
+      "name": "default_16",
+      "config": {
+        "n_devices": 4,
+        "steps": 16,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.8,
+        "location_accuracy": 0.7,
+        "activity_sd": 0.5,
+        "answer_accuracy": 0.9,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": false,
+      "no_temporal": false
+    },
+    {
+      "name": "default_32",
+      "config": {
+        "n_devices": 4,
+        "steps": 32,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.8,
+        "location_accuracy": 0.7,
+        "activity_sd": 0.5,
+        "answer_accuracy": 0.9,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": false,
+      "no_temporal": false
+    },
+    {
+      "name": "high_noise_8",
+      "config": {
+        "n_devices": 4,
+        "steps": 8,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.55,
+        "location_accuracy": 0.45,
+        "activity_sd": 1.0,
+        "answer_accuracy": 0.75,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": false,
+      "no_temporal": false
+    },
+    {
+      "name": "high_noise_16",
+      "config": {
+        "n_devices": 4,
+        "steps": 16,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.55,
+        "location_accuracy": 0.45,
+        "activity_sd": 1.0,
+        "answer_accuracy": 0.75,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": false,
+      "no_temporal": false
+    },
+    {
+      "name": "high_noise_32",
+      "config": {
+        "n_devices": 4,
+        "steps": 32,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.55,
+        "location_accuracy": 0.45,
+        "activity_sd": 1.0,
+        "answer_accuracy": 0.75,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": false,
+      "no_temporal": false
+    },
+    {
+      "name": "no_profiles_8",
+      "config": {
+        "n_devices": 4,
+        "steps": 8,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.8,
+        "location_accuracy": 0.7,
+        "activity_sd": 0.5,
+        "answer_accuracy": 0.9,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": true,
+      "no_temporal": false
+    },
+    {
+      "name": "no_temporal_8",
+      "config": {
+        "n_devices": 4,
+        "steps": 8,
+        "horizon": 3,
+        "gamma": 0.95,
+        "speaker_accuracy": 0.8,
+        "location_accuracy": 0.7,
+        "activity_sd": 0.5,
+        "answer_accuracy": 0.9,
+        "switch_cost": 0.25,
+        "preference_flip": 0.0,
+        "ask_cost_scale": 1.0,
+        "missing_ask_cost": 2.0,
+        "user_one_ask_cost": null,
+        "same_profiles": false
+      },
+      "no_profiles": false,
+      "no_temporal": true
+    }
+  ],
+  "source_sha256": {
+    "__init__.py": "711991c225bb97e3cd33884df892159a3c413eaeffcb5ceafe6c5adac6677570",
+    "data.py": "0e251f09573c44b16bd77afdc533d9e0c5c417eca0f64a9082a471ee2a3f34ea",
+    "experiments.py": "7b8a186574ececb7727abd9ae9f11cd0195dbeb668afe76b6075e78bec046c91",
+    "model.py": "95ee9f2857e70ccda925c2c5bfe6a36cbcd767ae6a3f43b2ac517e6bbb21bdab",
+    "planning.py": "be82ebe8c73f901a3e50ea8f038ca2f3f68651ff9fd939c45f7484f81dbdcf70",
+    "simulation.py": "022c6411818ddf1ef441bc92dc05aa998832fbfa9edb582d26493656336ab6b9",
+    "statistics.py": "e6532a4d946dca1f28dc4cb7995c7aa36247f3d495ded646537fee498e44e8f5"
+  },
+  "numpy_version": "2.5.2",
+  "python_version": "3.13.7"
+}
