@@ -1,0 +1,21 @@
+{
+  "hw.model": "Mac14,9",
+  "hw.memsize": "17179869184",
+  "hw.physicalcpu": "10",
+  "hw.logicalcpu": "10",
+  "machdep.cpu.brand_string": "Apple M2 Pro",
+  "macos": "ProductName:\t\tmacOS\nProductVersion:\t\t15.5\nBuildVersion:\t\t24F74\n",
+  "python": "3.13.7",
+  "numpy": "2.5.2",
+  "blas": {
+    "name": "accelerate",
+    "found": true,
+    "version": "unknown",
+    "detection method": "system",
+    "include directory": "unknown",
+    "lib directory": "unknown",
+    "openblas configuration": "unknown",
+    "pc file directory": "unknown"
+  },
+  "execution": "Single Python process for simulation. Four concurrent HTTP workers for OpenRouter calls. No local GPU or Modal jobs. API serving hardware is undisclosed."
+}

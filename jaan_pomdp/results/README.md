@@ -34,3 +34,7 @@ Policy names in the output map to the paper as follows:
 
 Planning times describe local CPU action selection and include cache hits.
 They are not hardware deployment benchmarks.
+
+`language/` contains the separate OpenRouter experiment, including the cached
+responses, language-driven episodes, and controlled interpretation-error sweep.
+See [its result notes](language/README.md) for the protocol and final findings.

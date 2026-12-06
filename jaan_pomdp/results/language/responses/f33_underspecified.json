@@ -1,0 +1,53 @@
+{
+  "id": "f33_underspecified",
+  "payload_sha256": "5c9b65ff4e5a6489dbc44eb76268b991b72636ee9b02662c77dccd42695f38fd",
+  "started_utc": "2026-12-06T11:54:44.757954+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558084-B5RQVnLIlaXKdddOze1G",
+    "object": "chat.completion",
+    "created": 1796558084,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user states they have 'some time' and wants the room 'set up', which is ambiguous and could apply to any context.\",\n  \"intensive_work\": 0.33,\n  \"leisure\": 0.33,\n  \"ordinary_work\": 0.33\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 214,
+      "completion_tokens": 71,
+      "total_tokens": 285,
+      "cost": 4.98e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 4.98e-05,
+        "upstream_inference_prompt_cost": 2.14e-05,
+        "upstream_inference_completions_cost": 2.84e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.7320320419967175
+}

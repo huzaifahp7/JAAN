@@ -1,0 +1,138 @@
+\section{Language Interpretation Experiment}
+\label{app:language}
+
+\paragraph{Requests and split.}
+We construct 60 synthetic activity families, balanced across ordinary work,
+intensive work, and leisure. Each family has three requests. The explicit version
+names the activity and its intensity. The indirect version describes the activity
+conversationally. The underspecified version asks for room settings without
+revealing the activity. For example, a family about a difficult proof includes
+``I keep losing the thread halfway through this proof. Help me stay with it.''
+The generic variants combine ten opening phrases and six requests for room setup,
+with a fixed random assignment to activities. We fix all text before inference.
+The latent intent labels the simulated activity, including when the utterance
+cannot identify it uniquely.
+
+We hold out 16 families per context and use four per context for validation.
+All three variants remain in the same split, yielding 36 validation and 144 test
+requests. The released JSONL records the request, intended activity, context,
+family, and split. These texts add no human preference measurements. Codex assisted
+with their construction, and no independent human annotation study was conducted.
+
+\paragraph{OpenRouter inference.}
+We query \texttt{google/gemini-2.5-flash-lite} through OpenRouter's chat-completions
+endpoint, with temperature 0, a 256-token output limit, and a strict JSON schema
+\citep{openrouter2026}. The system prompt defines the three contexts, specifies a
+uniform prior, and asks the model to preserve ambiguity. Each call contains only
+that prompt and one request. The model returns three probabilities and a short
+evidence string. Only the probabilities enter the planner. We send no labels,
+activity descriptions, participant identities, preference tables, or simulated
+observations to the API. All 180 responses pass validation without retry.
+
+\paragraph{Belief construction and calibration.}
+Let $p(c\mid x)$ denote the returned distribution for request $x$. We floor each
+entry at $10^{-6}$ and renormalize. With a uniform prior over context, the initial
+belief after independent speaker and location observations is
+\begin{equation}
+ b_0(u,c,\boldsymbol\theta)\propto
+ P(u)P(\boldsymbol\theta\mid u,c)P(o_s\mid u)P(o_l\mid u)p(c\mid x).
+\end{equation}
+This replaces the Gaussian activity observation. We do not count both signals.
+We consider $p_\alpha=(1-\alpha)p+\alpha/3$ for
+$\alpha\in\{0,0.1,0.25,0.5,0.75,1\}$ and minimize validation negative log
+likelihood, breaking ties toward smaller $\alpha$. Validation selects $\alpha=0$,
+so the selected and raw distributions coincide. Test negative log likelihood is
+0.466 and the multiclass Brier score is 0.245. Explicit and indirect top-label
+accuracy is 100\%. Every underspecified request receives uniform probabilities.
+Our deterministic top-label tie rule selects ordinary work, yielding 33.3\%
+accuracy on that balanced subset.
+
+The forced-label control assigns probability 0.98 to the top label and 0.01 to
+each alternative. It retains nonzero support so answers can correct the belief.
+This is a specified confidence-inflation stress control, not a claim about the
+LLM's confidence. The no-text control uses a uniform distribution. Gold context
+reveals only the activity, leaving identity uncertain. It is a reference for the
+same approximate planner, not an exact optimal-return bound.
+
+\paragraph{Episodes and uncertainty.}
+Each test request uses all three recorded users and 16 simulation replicates per
+user. We evaluate independent sessions at 8 and 16 decisions, with 6,912 sessions
+per controller and duration. We reuse the original default identity and answer
+likelihoods, reward, profiles, and depth-one rollout. Clarification answers remain
+simulated categorical observations with 90\% accuracy. The LLM interprets the
+initial request only. No physical devices or live user responses enter evaluation.
+Unlike the main three-session experiment, these sessions have no inherited belief.
+
+All controllers and all wording variants within a family share initial device
+states, identity cues, and potential answers. Random streams use seed 20261206 and
+the family, user, and replicate indices. We form 5,000 paired bootstrap samples of
+whole families, stratified by intended context. All variants and simulation
+replicates stay together. The intervals describe variation within this constructed
+benchmark and condition on the cached model responses.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/language_experiment.pdf}
+\caption{Language uncertainty and controlled interpretation errors. Left: passing
+uniform probabilities for underspecified requests allows selective clarification.
+Forcing those probabilities into a confident label increases device mismatch.
+Right: deliberately permuting context probabilities damages planning even when
+questions remain available. Error bars show 95\% request-family bootstrap intervals.
+The left panel uses eight decisions and the right panel uses sixteen.}
+\label{fig:language}
+\end{figure}
+
+\paragraph{Longer sessions.}
+At 16 decisions, probabilities with clarification achieve mean reward $-6.190$,
+8.34\% mismatch, and 0.746 questions per session. Disabling questions gives
+$-7.616$ reward and 15.39\% mismatch. The paired reward gain is 1.426
+[1.230, 1.611]. On underspecified requests alone, mismatch falls from 23.84\%
+without questions to 11.97\%, while the controller asks 1.247 questions per session.
+The forced-label control has 28.00\% mismatch on that subset.
+
+\paragraph{Controlled wrong-context inputs.}
+The informative requests produce no observed top-label errors, so we add a
+separate sensitivity test after inspecting classification accuracy. Its protocol
+is fixed before examining planner summaries. On the 96 informative test requests,
+we inject an error with nominal probability $\rho\in\{0,0.1,0.25,0.5\}$.
+An error cyclically permutes the context probabilities by one or two positions,
+chosen uniformly. This preserves entropy and confidence while changing the top
+context. Uniform predictions are excluded because permutation leaves them unchanged.
+We share error events across wording variants, durations, and controllers, and
+nest the events across error rates. The realized rates are 0\%, 9.16\%, 23.78\%,
+and 49.31\%. We keep the original validation choice and planner parameters.
+
+At the nominal 25\% rate and 16 decisions, probabilities with clarification have
+13.17\% mismatch, compared with 6.53\% at zero injected errors and 17.56\%
+without questions at the same error rate. Clarification gains 0.869 reward units
+[0.677, 1.058] over no questions. Its reward difference from the forced-label
+controller is only 0.002 [$-0.053$, 0.058]. Preserving uncertainty helps strongly
+when the text is ambiguous, but it does not guarantee recovery when an input
+confidently identifies the wrong context. Figure~\ref{fig:language} shows the full
+error sweep.
+
+\section{Computation and Reproducibility}
+We run the planner and simulator on a MacBook Pro with an Apple M2 Pro,
+10 CPU cores, and 16\,GB of unified memory, using macOS 15.5, Python 3.13.7,
+NumPy 2.5.2, and Apple Accelerate BLAS/LAPACK. Matplotlib 3.11.2 generates the plots.
+Simulation uses one Python process. We do not launch local GPU or Modal jobs.
+OpenRouter routes hosted model inference to Google AI Studio, whose serving
+hardware is not reported by the API.
+
+The language experiment makes 180 API calls using four concurrent HTTP workers.
+The accepted responses report 38,801 input tokens, 12,345 output tokens, and a
+total cost of US\$0.0088181. The API stage takes 31.3 seconds of wall time.
+The main language evaluation computes 82,944 controller-session outcomes in
+130.4 seconds including summaries. The error sweep computes 13,632 additional
+outcomes and reuses matched outcomes where inputs remain unchanged, taking
+19.5 seconds. These timings exclude plotting and manuscript compilation.
+
+The original simulation study separately evaluates 90,624 policy-session outcomes
+across validation, the primary comparison, and secondary conditions. Its recorded
+execution time is 138.6 seconds. Those reported results use simulated observations
+and do not depend on OpenRouter.
+
+The release includes prompts, protocols, source hashes, API responses, usage records,
+episode files, summaries, and figure scripts. Cached replay needs no API key.
+All 32 tests pass, including posterior, validation-isolation, random-stream,
+reward-accounting, and planner checks.

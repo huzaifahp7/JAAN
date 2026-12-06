@@ -1,0 +1,53 @@
+{
+  "id": "f53_underspecified",
+  "payload_sha256": "fdec3cc544797e5c52630a77d690e9ecdde1dc84a31806d08f0c175dc44babca",
+  "started_utc": "2026-12-06T11:54:54.714322+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558094-86QEVdpav0DNheKW0gPG",
+    "object": "chat.completion",
+    "created": 1796558094,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user states 'I am staying here now. Make the space suitable for me.' This is a very general request and does not provide any specific information about the user's current activity or needs. Therefore, the probabilities for all contexts are equal.\",\n  \"intensive_work\": 0.33,\n  \"leisure\": 0.33,\n  \"ordinary_work\": 0.33\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 212,
+      "completion_tokens": 96,
+      "total_tokens": 308,
+      "cost": 5.96e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 5.96e-05,
+        "upstream_inference_prompt_cost": 2.12e-05,
+        "upstream_inference_completions_cost": 3.84e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.7693794579827227
+}

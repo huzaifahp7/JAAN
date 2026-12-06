@@ -1,0 +1,53 @@
+{
+  "id": "f17_underspecified",
+  "payload_sha256": "c44724e136e9ee8d1e765996c9f4720ca23385e0d678821f20d43a855dd428ff",
+  "started_utc": "2026-12-06T11:54:35.708587+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558075-JJKwgdWWQ3wwzfZwDkWb",
+    "object": "chat.completion",
+    "created": 1796558075,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user states they are 'settling in for a while' and requests 'usual settings'. This phrasing is ambiguous and does not provide specific clues to distinguish between work or leisure activities.\",\n  \"intensive_work\": 0.33,\n  \"leisure\": 0.33,\n  \"ordinary_work\": 0.33\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 214,
+      "completion_tokens": 83,
+      "total_tokens": 297,
+      "cost": 5.46e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 5.46e-05,
+        "upstream_inference_prompt_cost": 2.14e-05,
+        "upstream_inference_completions_cost": 3.32e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.644624250009656
+}

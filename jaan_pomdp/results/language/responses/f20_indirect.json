@@ -1,0 +1,53 @@
+{
+  "id": "f20_indirect",
+  "payload_sha256": "c503af12b193ecc0b059f9c0bc2f400ff782fe17fa9e69bdc8fb06c97e7c6dac",
+  "started_utc": "2026-12-06T11:54:36.928351+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558076-qFdgsV2csYd24Q2dF8YD",
+    "object": "chat.completion",
+    "created": 1796558076,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user is struggling to maintain focus on a complex task ('losing the thread halfway through this proof'), which implies a need for sustained concentration.\",\n  \"intensive_work\": 0.8,\n  \"leisure\": 0.1,\n  \"ordinary_work\": 0.1\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 215,
+      "completion_tokens": 71,
+      "total_tokens": 286,
+      "cost": 4.99e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 4.99e-05,
+        "upstream_inference_prompt_cost": 2.15e-05,
+        "upstream_inference_completions_cost": 2.84e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.5901657919748686
+}

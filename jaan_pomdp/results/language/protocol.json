@@ -1,0 +1,60 @@
+{
+  "experiment": {
+    "model": "google/gemini-2.5-flash-lite",
+    "temperature": 0,
+    "max_tokens": 256,
+    "families": 60,
+    "validation_families": 12,
+    "test_families": 48,
+    "variants": [
+      "explicit",
+      "indirect",
+      "underspecified"
+    ],
+    "session_lengths": [
+      8,
+      16
+    ],
+    "primary_session_length": 8,
+    "replicates_per_user": 16,
+    "seed": 20261206,
+    "bootstrap_draws": 5000,
+    "probability_floor": 1e-06,
+    "point_label_confidence": 0.98,
+    "calibration_uniform_mixture_grid": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "calibration_objective": "Mean validation negative log likelihood, ties favor less mixing",
+    "conditions": [
+      "gold_context",
+      "no_text",
+      "point_label",
+      "raw_probabilities",
+      "calibrated_probabilities",
+      "calibrated_no_questions"
+    ],
+    "context_observation": "Text replaces the Gaussian activity cue. Uniform context prior. Speaker and location cues remain simulated.",
+    "episodes": "Independent single sessions, balanced over all three recorded users. Shared initial devices, identity cues, and potential answers across conditions and wording variants.",
+    "primary_comparison": "Calibrated probabilities with selective clarification minus the same probabilities without questions",
+    "secondary_comparisons": [
+      "Each language condition minus gold context",
+      "Calibrated probabilities minus point label",
+      "Calibrated probabilities minus raw probabilities",
+      "Calibrated probabilities minus no text"
+    ],
+    "confidence_intervals": "5000 paired bootstrap resamples of whole request families, stratified by intended context. Keep wording variants and all simulation replicates together.",
+    "scope": "Codex-authored controlled synthetic requests, fixed before inference. Underspecified requests deliberately conceal the latent activity. Latent-label accuracy is not an annotation of uniquely correct meaning. No new human preference labels.",
+    "tuning": "Reuse rollout depth 1 from the original experiment. Fit only the probability mixture on validation text, without simulation rewards. No test tuning."
+  },
+  "input_sha256": {
+    "language_protocol.json": "e98e437598a83f520e1e6c84cd9f8668577c8da8a0e3168f6e49fa296ae6471f",
+    "language_prompt.txt": "6cd6e9ea31e52253d538aea79e5a0aa9617cca140ce8933006e1d30fcaf362fd",
+    "language_requests.jsonl": "dc85792109af55b47b5aaf5c5e3a3de0e991ca04daebd9fe50352fda07e1be11",
+    "preferences.json": "d58c1881644db1c6b22dcbbb59eb8e40e665fbfee29bd0a1ce189a54622ba9f3"
+  }
+}

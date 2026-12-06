@@ -1,0 +1,53 @@
+{
+  "id": "f54_indirect",
+  "payload_sha256": "25dc6439b3d78fc4a5d1b6d4afde151b73444cc6b1bd57e700e6bded7364ba51",
+  "started_utc": "2026-12-06T11:54:55.151275+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558095-qoMj2whSZOOzCyi1QTyb",
+    "object": "chat.completion",
+    "created": 1796558095,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user explicitly states they are taking a break and doing a crossword, which is a leisure activity.\",\n  \"intensive_work\": 0.05,\n  \"leisure\": 0.9,\n  \"ordinary_work\": 0.05\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 212,
+      "completion_tokens": 65,
+      "total_tokens": 277,
+      "cost": 4.72e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 4.72e-05,
+        "upstream_inference_prompt_cost": 2.12e-05,
+        "upstream_inference_completions_cost": 2.6e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.718582957983017
+}

@@ -27,8 +27,9 @@ selective clarification improves discounted reward by 0.248 over full-session
 planning without questions, with a 95\% confidence interval of [0.212, 0.286]. It
 reduces device mismatch from 12.85\% to 10.84\% while asking 0.130 questions per
 session. Additional experiments show larger gains in longer sessions and under
-noisier observations. The results identify when information gathering repays its
-cost in a personalized assistant.
+noisier observations. A separate OpenRouter experiment uses 144 held-out synthetic household
+requests. Passing language-model probabilities to the planner reduces mismatch
+from 16.75\% without questions to 12.81\% with selective clarification.
 \end{abstract}
 
 \section{Introduction}
@@ -234,6 +235,19 @@ outputs, and figure scripts. We use NumPy for numerical computation and Matplotl
 for plots \citep{harris2020,hunter2007}. Tests compare the tail with an independent
 dynamic program and compare full-depth rollout with exhaustive small-state search.
 
+\paragraph{Language interpretation.}
+We also replace the activity cue with context probabilities from Gemini 2.5 Flash
+Lite through OpenRouter. A fixed synthetic benchmark contains 60 activity families,
+each with explicit, indirect, and underspecified wording. We reserve 12 families
+for validation and 48 for testing. For each of 144 test requests, we simulate 16
+episodes per recorded user at both 8 and 16 decisions. Sessions are independent,
+and controllers share identity cues, initial devices, and potential answers.
+We compare probabilities, a forced top label with 98\% confidence, no text, and
+gold context. We also disable questions under the same probability input.
+Intervals resample whole request families, stratified by context. A separate
+controlled test permutes context probabilities at fixed rates to measure the
+effect of wrong interpretations. Appendix~\ref{app:language} gives the full protocol.
+
 \section{Results}
 \paragraph{Selective clarification improves short-session decisions.}
 Table~\ref{tab:primary} reports the primary comparison. Clarification increases
@@ -299,6 +313,25 @@ Removing between-session context persistence yields a smaller gain of 0.096
 not establish a separate benefit from context memory.
 
 \clearpage
+\paragraph{Preserving language uncertainty supports clarification.}
+The model identifies all 96 informative test requests correctly and returns uniform
+probabilities for all 48 underspecified requests. Those uniform predictions achieve
+33.3\% latent-label accuracy under deterministic tie breaking. They represent
+unresolved intent, not observed semantic mistakes. Table~\ref{tab:language} shows
+that clarification improves reward by 0.330 [0.239, 0.414] over the same probability
+input without questions. On underspecified requests, preserving probabilities
+reduces mismatch from 30.02\% with a forced label to 18.43\%, with a reward gain
+of 2.437 [2.308, 2.567]. The forced-label baseline assigns 98\% confidence itself.
+The LLM does not report that confidence on ambiguous inputs.
+
+\input{language_table}
+
+Injected errors expose a remaining limit. At a nominal 25\% wrong-context rate,
+eight-decision mismatch with probabilities and clarification rises from 10.00\%
+to 16.30\%. Clarification still gains 0.192 [0.084, 0.299] over no questions,
+but it cannot fully repair confident misinterpretations. This test changes the
+input labels deliberately and does not estimate the model's real-world error rate.
+
 \section{Discussion and Conclusion}
 JAAN demonstrates a concrete use of Bayesian filtering and sequential planning:
 the controller asks when information can repay its cost through later device
@@ -313,7 +346,9 @@ for new people or real sensors. Interruption costs also use modeled utility unit
 Future work should measure preferences repeatedly, calibrate interruption costs
 against device discomfort, and introduce preference drift. Informative sensor
 updates during a session would also support a richer comparison between asking
-and waiting. Hardware integration remains a separate deployment step.
+and waiting. The language benchmark uses controlled synthetic requests. Real speech
+and independently annotated ambiguity remain important evaluation targets.
+Hardware integration remains a separate deployment step.
 
 Within the evaluated setting, selective clarification improves short-session net
 reward and reduces configuration mismatch with few questions. Longer sessions and
@@ -326,8 +361,10 @@ gathering as a practical decision mechanism for a personalized assistant.
 \paragraph{AI use.}
 We used Codex to assist with simulator implementation, tests, experiment execution,
 figures, and manuscript preparation. We used ChatGPT image generation to create
-the architecture diagram in the style of our proposal figure. The preference and interruption-cost data
-come from the authors' own reports.
+the architecture diagram in the style of our proposal figure. Codex also assisted
+with the synthetic request benchmark. Gemini 2.5 Flash Lite supplied the measured
+language interpretations. The preference and interruption-cost data come from
+the authors' own reports.
 
 \clearpage
 \begingroup
@@ -335,4 +372,7 @@ come from the authors' own reports.
 \bibliographystyle{plainnat}
 \bibliography{references}
 \endgroup
+\clearpage
+\appendix
+\input{language_appendix}
 \end{document}

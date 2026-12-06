@@ -16,3 +16,8 @@ The architecture diagram uses a generated illustration styled after the proposal
 figure. `figures/architecture.png` is the original image, and
 `figures/architecture.pdf` packages it for the manuscript. The image-generation
 prompt is saved in `figures/architecture_prompt.txt`.
+
+The language experiment appears in the main results and in `language_appendix.tex`.
+It includes the OpenRouter protocol, a controlled interpretation-error test, and
+hardware and API usage details. `scripts/make_language_figures.py` regenerates
+`language_table.tex` and the language figure from saved results.

@@ -1,0 +1,53 @@
+{
+  "id": "f01_explicit",
+  "payload_sha256": "3b7596da338b182a9228cdc212d45210b1f871c97525f897ae4f1e4df97aa30d",
+  "started_utc": "2026-12-06T11:54:27.214678+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558067-rs8XcjFO3qsJyJutQrKR",
+    "object": "chat.completion",
+    "created": 1796558067,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user explicitly states their activity is 'routine calendar updates'.\",\n  \"intensive_work\": 0.1,\n  \"leisure\": 0.1,\n  \"ordinary_work\": 0.8\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 216,
+      "completion_tokens": 55,
+      "total_tokens": 271,
+      "cost": 4.36e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 4.36e-05,
+        "upstream_inference_prompt_cost": 2.16e-05,
+        "upstream_inference_completions_cost": 2.2e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 1.1062021250254475
+}

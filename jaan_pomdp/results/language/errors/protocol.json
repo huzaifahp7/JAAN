@@ -1,0 +1,28 @@
+{
+  "purpose": "Controlled sensitivity to wrong-context interpretations, separate from measured OpenRouter classification performance.",
+  "design_timing": "Specified after inspecting cached interpretation accuracy and before inspecting planner outcome summaries. The initial benchmark produced no top-label errors on informative requests.",
+  "requests": "All 96 explicit and indirect test requests. Exclude uniformly ambiguous requests because permuting uniform probabilities changes nothing.",
+  "error_rates": [
+    0,
+    0.1,
+    0.25,
+    0.5
+  ],
+  "mechanism": "With the specified probability, cyclically permute the three context probabilities by one or two positions, chosen uniformly. This preserves confidence and entropy while changing the top label. Use nested error events across rates and shared events across wording variants and session lengths.",
+  "seed": 20261206,
+  "random_stream": 7202,
+  "conditions": [
+    "point_label",
+    "calibrated_probabilities",
+    "calibrated_no_questions"
+  ],
+  "session_lengths": [
+    8,
+    16
+  ],
+  "replicates_per_user": 16,
+  "bootstrap_draws": 5000,
+  "confidence_intervals": "Paired whole-family bootstrap, stratified by context, retaining both informative variants and all simulated users and replicates.",
+  "parameters": "Use the original language protocol and its validation-selected calibration without retuning.",
+  "reuse": "Reuse the exact baseline episode when no error is injected. Gold context, initial configurations, identity cues, and potential answers are unchanged."
+}

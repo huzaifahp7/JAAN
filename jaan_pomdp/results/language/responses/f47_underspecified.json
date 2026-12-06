@@ -1,0 +1,53 @@
+{
+  "id": "f47_underspecified",
+  "payload_sha256": "31376ee7fa4d787dff1540bdafd53e73b1f6c4c9f9dc7b6f44a8e40bf3b8a7fb",
+  "started_utc": "2026-12-06T11:54:51.965116+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558092-RflcfxgvT0icxgPJ6COR",
+    "object": "chat.completion",
+    "created": 1796558092,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user states they have 'some time' and wants to 'get everything ready', which is ambiguous and could apply to starting work or leisure activities.\",\n  \"intensive_work\": 0.33,\n  \"leisure\": 0.33,\n  \"ordinary_work\": 0.33\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 211,
+      "completion_tokens": 75,
+      "total_tokens": 286,
+      "cost": 5.11e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 5.11e-05,
+        "upstream_inference_prompt_cost": 2.11e-05,
+        "upstream_inference_completions_cost": 3e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.6288728329818696
+}

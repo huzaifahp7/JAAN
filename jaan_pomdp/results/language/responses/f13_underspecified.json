@@ -1,0 +1,53 @@
+{
+  "id": "f13_underspecified",
+  "payload_sha256": "320f8d8c13357cfa3d94a8850f3a9e4524dc8854bfeeda4dd6cabbb4e30b5658",
+  "started_utc": "2026-12-06T11:54:33.867561+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558073-Ri7hYeEfsEmm26pYYb8e",
+    "object": "chat.completion",
+    "created": 1796558073,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user has just sat down and wants things to be ready, which is a neutral statement that could apply to starting work or leisure.\",\n  \"intensive_work\": 0.33,\n  \"leisure\": 0.33,\n  \"ordinary_work\": 0.33\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 209,
+      "completion_tokens": 71,
+      "total_tokens": 280,
+      "cost": 4.93e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 4.93e-05,
+        "upstream_inference_prompt_cost": 2.09e-05,
+        "upstream_inference_completions_cost": 2.84e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.7044940419727936
+}

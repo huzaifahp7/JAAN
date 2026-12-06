@@ -1,0 +1,53 @@
+{
+  "id": "f38_underspecified",
+  "payload_sha256": "105ebd369647e414435f5a713261777b5a30730c311d477b3488ec9b46618add",
+  "started_utc": "2026-12-06T11:54:47.899965+00:00",
+  "attempt": 1,
+  "response": {
+    "id": "gen-1796558087-VWTGOLsIpqNzvAqAuVRZ",
+    "object": "chat.completion",
+    "created": 1796558087,
+    "model": "google/gemini-2.5-flash-lite",
+    "provider": "Google AI Studio",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "STOP",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"evidence\": \"The user states they will be 'here for a bit' and asks to 'get everything ready'. This is a general statement that does not provide specific details about the nature of their activity.\",\n  \"intensive_work\": 0.33,\n  \"leisure\": 0.33,\n  \"ordinary_work\": 0.33\n}",
+          "refusal": null,
+          "reasoning": null
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 211,
+      "completion_tokens": 84,
+      "total_tokens": 295,
+      "cost": 5.47e-05,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 5.47e-05,
+        "upstream_inference_prompt_cost": 2.11e-05,
+        "upstream_inference_completions_cost": 3.36e-05
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "elapsed_seconds": 0.656823750003241
+}

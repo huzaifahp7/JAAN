@@ -1,0 +1,30 @@
+{
+  "validation_requests": 36,
+  "candidates": [
+    {
+      "uniform_weight": 0,
+      "negative_log_likelihood": 0.46883438320916976
+    },
+    {
+      "uniform_weight": 0.1,
+      "negative_log_likelihood": 0.510809824750022
+    },
+    {
+      "uniform_weight": 0.25,
+      "negative_log_likelihood": 0.5792016167713752
+    },
+    {
+      "uniform_weight": 0.5,
+      "negative_log_likelihood": 0.7116168763984488
+    },
+    {
+      "uniform_weight": 0.75,
+      "negative_log_likelihood": 0.8772099048316818
+    },
+    {
+      "uniform_weight": 1,
+      "negative_log_likelihood": 1.0986122886681096
+    }
+  ],
+  "selected_uniform_weight": 0
+}

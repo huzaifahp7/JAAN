@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "unit_tests": 32,
+  "main_episode_count": 82944,
+  "error_sweep_record_count": 110592,
+  "checks": [
+    "Saved episode means agree with summaries to absolute tolerance 1e-12",
+    "Selected and raw probability outcomes agree exactly",
+    "No-question control never asks",
+    "All uncorrupted error-sweep outcomes exactly match cached baseline",
+    "Every error condition has 4608 matched episodes",
+    "Source, response, and frozen input hashes match",
+    "Error protocol unchanged since freezing"
+  ]
+}

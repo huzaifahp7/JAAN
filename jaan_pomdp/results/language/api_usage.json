@@ -1,0 +1,15 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "requests": 180,
+  "new_calls_this_invocation": 180,
+  "invocation_wall_seconds": 31.282363625010476,
+  "prompt_tokens": 38801,
+  "completion_tokens": 12345,
+  "reported_cost_usd": 0.0088181,
+  "cost_reported_for_all": true,
+  "providers": [
+    "Google AI Studio"
+  ],
+  "attempt_files": 0,
+  "note": "Usage totals cover accepted responses. Any failed response usage remains in attempt files."
+}

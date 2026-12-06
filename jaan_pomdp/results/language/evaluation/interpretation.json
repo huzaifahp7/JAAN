@@ -1,0 +1,130 @@
+{
+  "all": {
+    "requests": 144,
+    "correct": 112,
+    "accuracy": 0.7777777777777778,
+    "confusion_true_rows_predicted_columns": [
+      [
+        48,
+        0,
+        0
+      ],
+      [
+        16,
+        32,
+        0
+      ],
+      [
+        16,
+        0,
+        32
+      ]
+    ],
+    "raw": {
+      "negative_log_likelihood": 0.46613549093202,
+      "brier_score": 0.24485694555556708,
+      "mean_max_probability": 0.6864583270833395
+    },
+    "calibrated": {
+      "negative_log_likelihood": 0.46613549093202,
+      "brier_score": 0.24485694555556708,
+      "mean_max_probability": 0.6864583270833395
+    }
+  },
+  "explicit": {
+    "requests": 48,
+    "correct": 48,
+    "accuracy": 1.0,
+    "confusion_true_rows_predicted_columns": [
+      [
+        16,
+        0,
+        0
+      ],
+      [
+        0,
+        16,
+        0
+      ],
+      [
+        0,
+        0,
+        16
+      ]
+    ],
+    "raw": {
+      "negative_log_likelihood": 0.1201630896445454,
+      "brier_score": 0.023320836666701244,
+      "mean_max_probability": 0.8885416479166857
+    },
+    "calibrated": {
+      "negative_log_likelihood": 0.1201630896445454,
+      "brier_score": 0.023320836666701244,
+      "mean_max_probability": 0.8885416479166857
+    }
+  },
+  "indirect": {
+    "requests": 48,
+    "correct": 48,
+    "accuracy": 1.0,
+    "confusion_true_rows_predicted_columns": [
+      [
+        16,
+        0,
+        0
+      ],
+      [
+        0,
+        16,
+        0
+      ],
+      [
+        0,
+        0,
+        16
+      ]
+    ],
+    "raw": {
+      "negative_log_likelihood": 0.17963109448340508,
+      "brier_score": 0.04458333333333333,
+      "mean_max_probability": 0.8375
+    },
+    "calibrated": {
+      "negative_log_likelihood": 0.17963109448340508,
+      "brier_score": 0.04458333333333333,
+      "mean_max_probability": 0.8375
+    }
+  },
+  "underspecified": {
+    "requests": 48,
+    "correct": 16,
+    "accuracy": 0.3333333333333333,
+    "confusion_true_rows_predicted_columns": [
+      [
+        16,
+        0,
+        0
+      ],
+      [
+        16,
+        0,
+        0
+      ],
+      [
+        16,
+        0,
+        0
+      ]
+    ],
+    "raw": {
+      "negative_log_likelihood": 1.0986122886681093,
+      "brier_score": 0.6666666666666669,
+      "mean_max_probability": 0.3333333333333334
+    },
+    "calibrated": {
+      "negative_log_likelihood": 1.0986122886681093,
+      "brier_score": 0.6666666666666669,
+      "mean_max_probability": 0.3333333333333334
+    }
+  }
+}
